@@ -1,7 +1,0 @@
-# Extra packages needed only for notebooks / training / EDA (not needed at runtime in the web container)
--r requirements.txt
-jupyter==1.1.1
-nbconvert>=7.16
-nbformat>=5.10
-ipykernel>=6.29
-xgboost==3.4.1

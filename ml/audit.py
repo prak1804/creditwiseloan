@@ -238,7 +238,7 @@ def write_report(res: dict, path=config.REPORT_DIR / "data_quality_report.md") -
     for c, groups in res["approval_rate_by_category"].items():
         lines.append(f"* **{c}**: " + "; ".join(f"{k} {v['approval_rate']:.1%} (n={v['n']})" for k, v in groups.items()))
     lines += ["", "Numerical features are nearly uncorrelated with each other (|r| < 0.1 off-diagonal; see `figures/correlation_heatmap.png`), so multicollinearity is not a concern.", "",
-              "## 9. Figures", "", *[f"* `figures/{f}`" for f in sorted(p.name for p in config.FIGURE_DIR.glob('*.png') if not p.name.startswith(('model_', 'shap_', 'fair', 'calib', 'roc', 'pr_', 'confusion', 'threshold')))], ""]
+              "## 9. Figures", "", *[f"* `figures/{f}`" for f in sorted(p.name for p in config.FIGURE_DIR.glob('*.png') if not p.name.startswith(('model_', 'global_', 'individual_', 'fair', 'calib', 'roc', 'pr_', 'confusion', 'threshold')))], ""]
     path.write_text("\n".join(lines), encoding="utf-8")
 
 

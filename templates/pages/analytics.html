@@ -31,10 +31,10 @@
   </div>
   <div class="tab-pane fade" id="tab-explain">
     <div class="row g-3">
-      <div class="col-lg-8"><div class="cw-card"><div class="cw-card-header"><div><h2>Global feature importance</h2><div class="sub">Mean |SHAP value| on the held-out test set</div></div></div><div class="cw-card-body"><div class="chart-box" style="height:520px"><canvas id="c-imp"></canvas></div></div></div></div>
+      <div class="col-lg-8"><div class="cw-card"><div class="cw-card-header"><div><h2>Global feature importance</h2><div class="sub">Permutation importance on the held-out test set</div></div></div><div class="cw-card-body"><div class="chart-box" style="height:520px"><canvas id="c-imp"></canvas></div></div></div></div>
       <div class="col-lg-4"><div class="cw-card"><div class="cw-card-body">
         <h3 class="h6 fw-semibold">How to read this</h3>
-        <p class="small text-muted">Longer bars mean the model's score moves more with that input on average. Engineered ratios (combined income, loan-to-income, collateral coverage, savings-to-loan, instalment) are computed from the form fields.</p>
+        <p class="small text-muted">Each bar is the drop in test-set ROC-AUC when that input is randomly shuffled. Longer bars mean the model relies more on that input. Bars near zero (or slightly negative) mean the model barely uses the input. Engineered ratios are computed from these fields, so their effect is counted under the fields they come from.</p>
         <div class="cw-notice warn"><i class="bi bi-exclamation-triangle"></i><div id="ex-disclaimer"></div></div>
         <p class="small text-muted mt-3 mb-0">Gender and marital status are not model inputs, so they do not appear here. That does not by itself make the model fair; see the Fairness tab.</p>
       </div></div></div>

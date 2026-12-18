@@ -1,8 +1,6 @@
 import time
 
 from django.db import connection
-from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -10,7 +8,6 @@ from rest_framework.response import Response
 from apps.ml_service import service as ml
 
 
-@extend_schema(tags=["system"], summary="Liveness/readiness: database and model status", responses=OpenApiTypes.OBJECT)
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([AllowAny])

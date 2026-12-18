@@ -21,7 +21,8 @@ def api_exception_handler(exc, context):
         log.exception("unhandled API error", exc_info=exc)
         return Response({"error": {"code": "server_error", "message": "An internal error occurred.", "details": {}}}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     data = response.data
-    code = getattr(exc, "default_code", "error")
+    detail = data.get("detail") if isinstance(data, dict) else None
+    code = getattr(detail, "code", None) or getattr(exc, "default_code", None) or ("not_found" if response.status_code == 404 else "error")
     if isinstance(data, dict) and "detail" in data and len(data) == 1:
         message, details = str(data["detail"]), {}
     else:

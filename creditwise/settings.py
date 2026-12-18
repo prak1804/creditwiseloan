@@ -2,13 +2,21 @@
 environment variables (optionally loaded from a local, git-ignored .env file)."""
 from pathlib import Path
 import os
+import sys
 
-import dj_database_url
+from urllib.parse import parse_qs, unquote, urlparse
+
 from django.core.exceptions import ImproperlyConfigured
-from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+TESTING = "pytest" in sys.modules or sys.argv[1:2] == ["test"]
+if TESTING:  # production-like settings for tests, minus HTTPS redirect / secure cookies (test client is plain HTTP)
+    for k, v in {"DJANGO_ALLOW_INSECURE_KEY": "1", "DJANGO_DEBUG": "0", "DJANGO_SECURE_SSL_REDIRECT": "0", "DJANGO_SECURE_COOKIES": "0",
+                 "STATIC_MANIFEST": "0", "DJANGO_ALLOWED_HOSTS": "testserver,localhost", "THROTTLE_USER": "10000/min",
+                 "THROTTLE_PREDICT": "10000/min", "LOG_LEVEL": "ERROR"}.items():
+        os.environ[k] = v
+    import warnings
+    warnings.filterwarnings("ignore", message="No directory at")
 
 
 def env_bool(name, default=False):
@@ -40,9 +48,6 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
     "rest_framework",
     "rest_framework.authtoken",
-    "drf_spectacular",
-    "drf_spectacular_sidecar",
-    "corsheaders",
     "apps.core",
     "apps.accounts",
     "apps.applications",
@@ -55,7 +60,6 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -80,10 +84,22 @@ TEMPLATES = [{
 WSGI_APPLICATION = "creditwise.wsgi.application"
 
 # Database: PostgreSQL via DATABASE_URL. SQLite is only a local-development fallback.
+def parse_database_url(url: str) -> dict:
+    """postgres://user:password@host:port/name?sslmode=require -> Django DATABASES entry."""
+    u = urlparse(url)
+    if u.scheme not in ("postgres", "postgresql"):
+        raise ImproperlyConfigured("DATABASE_URL must be a postgres:// URL")
+    options = {k: v[-1] for k, v in parse_qs(u.query).items()}
+    if env_bool("DB_SSL_REQUIRE", False):
+        options.setdefault("sslmode", "require")
+    return {"ENGINE": "django.db.backends.postgresql", "NAME": unquote(u.path.lstrip("/")), "USER": unquote(u.username or ""),
+            "PASSWORD": unquote(u.password or ""), "HOST": u.hostname or "", "PORT": str(u.port or 5432), "OPTIONS": options,
+            "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")), "CONN_HEALTH_CHECKS": True}
+
+
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 if DATABASE_URL:
-    DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=int(os.environ.get("DB_CONN_MAX_AGE", "60")),
-                                                  conn_health_checks=True, ssl_require=env_bool("DB_SSL_REQUIRE", False))}
+    DATABASES = {"default": parse_database_url(DATABASE_URL)}
 else:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 
@@ -111,8 +127,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage" if not DEBUG
-                    else "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+                    if env_bool("STATIC_MANIFEST", not DEBUG) else "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -134,9 +150,8 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
     SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]  # platform health checks often use plain HTTP
 
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
-CORS_URLS_REGEX = r"^/api/.*$"
-CORS_ALLOW_CREDENTIALS = False
+# The frontend is served by Django itself (same origin), so no CORS headers are emitted: browsers block
+# cross-origin API calls by default, which is the most restrictive CORS policy.
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -147,7 +162,6 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.StandardPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_FILTER_BACKENDS": ["rest_framework.filters.SearchFilter", "rest_framework.filters.OrderingFilter"],
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle", "rest_framework.throttling.UserRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {
         "anon": os.environ.get("THROTTLE_ANON", "60/min"),
@@ -157,17 +171,6 @@ REST_FRAMEWORK = {
     },
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
 }
-SPECTACULAR_SETTINGS = {
-    "TITLE": "CreditWise API",
-    "DESCRIPTION": "Decision-support API for loan applications. Model outputs are recommendations based on historical "
-                   "approval decisions; a human loan officer records every final decision.",
-    "VERSION": "1.0.0",
-    "SERVE_INCLUDE_SCHEMA": False,
-    "COMPONENT_SPLIT_REQUEST": True,
-    "SWAGGER_UI_DIST": "SIDECAR",  # self-hosted Swagger UI assets (no CDN)
-    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
-}
-
 # ---- ML ----
 ML_MODEL_PATH = os.environ.get("ML_MODEL_PATH", str(BASE_DIR / "ml" / "artifacts" / "creditwise_model.joblib"))
 ML_ARTIFACT_DIR = os.environ.get("ML_ARTIFACT_DIR", str(BASE_DIR / "ml" / "artifacts"))
@@ -180,5 +183,5 @@ LOGGING = {
     "formatters": {"std": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "std"}},
     "root": {"handlers": ["console"], "level": LOG_LEVEL},
-    "loggers": {"django.db.backends": {"level": "WARNING"}, "shap": {"level": "WARNING"}},
+    "loggers": {"django.db.backends": {"level": "WARNING"}},
 }

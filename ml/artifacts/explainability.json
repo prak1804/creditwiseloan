@@ -1,340 +1,302 @@
 {
   "model_version": "1.0.0",
-  "model_name": "XGBoost",
-  "output_space": "log-odds",
-  "base_value": -2.98642287525322,
+  "model_name": "Random Forest",
+  "method": "permutation importance (ROC-AUC drop, 20 repeats)",
   "evaluated_on": "test split (190 rows)",
   "global_importance": [
     {
-      "feature": "DTI_Ratio",
-      "label": "debt-to-income ratio",
-      "mean_abs_shap": 2.71695,
-      "direction_corr": -0.869
-    },
-    {
       "feature": "Credit_Score",
       "label": "credit score",
-      "mean_abs_shap": 2.64029,
-      "direction_corr": 0.865
+      "importance": 0.26724,
+      "std": 0.04112
+    },
+    {
+      "feature": "DTI_Ratio",
+      "label": "debt-to-income ratio",
+      "importance": 0.19246,
+      "std": 0.01919
     },
     {
       "feature": "Applicant_Income",
       "label": "applicant income",
-      "mean_abs_shap": 0.79892,
-      "direction_corr": 0.542
-    },
-    {
-      "feature": "Loan_To_Income",
-      "label": "loan-to-annual-income ratio",
-      "mean_abs_shap": 0.38407,
-      "direction_corr": -0.809
-    },
-    {
-      "feature": "Collateral_Coverage",
-      "label": "collateral coverage of the loan",
-      "mean_abs_shap": 0.26129,
-      "direction_corr": 0.385
-    },
-    {
-      "feature": "Property_Area",
-      "label": "property area",
-      "mean_abs_shap": 0.22717,
-      "direction_corr": null
-    },
-    {
-      "feature": "Collateral_Value",
-      "label": "collateral value",
-      "mean_abs_shap": 0.19712,
-      "direction_corr": -0.156
-    },
-    {
-      "feature": "Savings",
-      "label": "savings",
-      "mean_abs_shap": 0.17068,
-      "direction_corr": 0.92
-    },
-    {
-      "feature": "Age",
-      "label": "age",
-      "mean_abs_shap": 0.11196,
-      "direction_corr": -0.883
-    },
-    {
-      "feature": "Total_Income",
-      "label": "combined monthly income",
-      "mean_abs_shap": 0.10981,
-      "direction_corr": 0.429
-    },
-    {
-      "feature": "Education_Level",
-      "label": "education level",
-      "mean_abs_shap": 0.08609,
-      "direction_corr": null
-    },
-    {
-      "feature": "Savings_To_Loan",
-      "label": "savings relative to the loan",
-      "mean_abs_shap": 0.07889,
-      "direction_corr": -0.382
-    },
-    {
-      "feature": "Coapplicant_Income",
-      "label": "co-applicant income",
-      "mean_abs_shap": 0.07357,
-      "direction_corr": 0.474
+      "importance": 0.02553,
+      "std": 0.00832
     },
     {
       "feature": "Loan_Amount",
       "label": "requested loan amount",
-      "mean_abs_shap": 0.07338,
-      "direction_corr": -0.481
+      "importance": 0.00805,
+      "std": 0.00415
+    },
+    {
+      "feature": "Education_Level",
+      "label": "education level",
+      "importance": 0.00471,
+      "std": 0.00162
     },
     {
       "feature": "Employment_Status",
       "label": "employment status",
-      "mean_abs_shap": 0.06465,
-      "direction_corr": null
+      "importance": 0.00133,
+      "std": 0.00122
+    },
+    {
+      "feature": "Property_Area",
+      "label": "property area",
+      "importance": 0.00121,
+      "std": 0.00099
+    },
+    {
+      "feature": "Age",
+      "label": "age",
+      "importance": 0.00097,
+      "std": 0.00099
     },
     {
       "feature": "Existing_Loans",
       "label": "number of existing loans",
-      "mean_abs_shap": 0.06427,
-      "direction_corr": 0.682
-    },
-    {
-      "feature": "Est_Monthly_Installment",
-      "label": "estimated monthly instalment",
-      "mean_abs_shap": 0.02289,
-      "direction_corr": -0.521
-    },
-    {
-      "feature": "Loan_Term",
-      "label": "loan term",
-      "mean_abs_shap": 0.02252,
-      "direction_corr": -0.695
+      "importance": 0.0008,
+      "std": 0.00055
     },
     {
       "feature": "Loan_Purpose",
       "label": "loan purpose",
-      "mean_abs_shap": 0.01689,
-      "direction_corr": null
+      "importance": 0.00029,
+      "std": 0.00065
     },
     {
       "feature": "Dependents",
       "label": "number of dependents",
-      "mean_abs_shap": 0.01222,
-      "direction_corr": 0.824
+      "importance": 8e-05,
+      "std": 0.00058
     },
     {
       "feature": "Employer_Category",
       "label": "employer category",
-      "mean_abs_shap": 0.00785,
-      "direction_corr": null
+      "importance": -1e-05,
+      "std": 0.0009
+    },
+    {
+      "feature": "Savings",
+      "label": "savings",
+      "importance": -0.0012,
+      "std": 0.00108
+    },
+    {
+      "feature": "Collateral_Value",
+      "label": "collateral value",
+      "importance": -0.00126,
+      "std": 0.00148
+    },
+    {
+      "feature": "Coapplicant_Income",
+      "label": "co-applicant income",
+      "importance": -0.00203,
+      "std": 0.0018
+    },
+    {
+      "feature": "Loan_Term",
+      "label": "loan term",
+      "importance": -0.0027,
+      "std": 0.00183
     }
   ],
   "examples": {
     "approved": {
-      "score": 0.9613087773323059,
+      "score": 0.9397559584299079,
       "explanation": {
-        "base_value": -2.98642287525322,
-        "output_space": "log-odds",
+        "method": "single-feature substitution with typical training values",
+        "output_space": "score",
+        "score": 0.93976,
+        "reference_values": {
+          "Applicant_Income": 10524.0,
+          "Coapplicant_Income": 5179.0,
+          "Age": 40.0,
+          "Dependents": 1.0,
+          "Credit_Score": 672.0,
+          "Existing_Loans": 2.0,
+          "DTI_Ratio": 0.34,
+          "Savings": 9392.5,
+          "Collateral_Value": 24222.0,
+          "Loan_Amount": 20789.0,
+          "Loan_Term": 48.0,
+          "Employment_Status": "Salaried",
+          "Loan_Purpose": "Car",
+          "Property_Area": "Urban",
+          "Education_Level": "Graduate",
+          "Employer_Category": "Private"
+        },
         "contributions": [
           {
             "feature": "DTI_Ratio",
-            "value": 3.32621
-          },
-          {
-            "feature": "Credit_Score",
-            "value": 2.90032
-          },
-          {
-            "feature": "Applicant_Income",
-            "value": 0.85137
-          },
-          {
-            "feature": "Property_Area",
-            "value": -0.55482
-          },
-          {
-            "feature": "Collateral_Coverage",
-            "value": -0.41249
-          },
-          {
-            "feature": "Employment_Status",
-            "value": 0.24896
-          },
-          {
-            "feature": "Collateral_Value",
-            "value": -0.20716
-          },
-          {
-            "feature": "Loan_To_Income",
-            "value": 0.17878
-          },
-          {
-            "feature": "Age",
-            "value": -0.17576
+            "value": 0.04478
           },
           {
             "feature": "Education_Level",
-            "value": -0.09958
-          },
-          {
-            "feature": "Coapplicant_Income",
-            "value": 0.07471
-          },
-          {
-            "feature": "Savings_To_Loan",
-            "value": -0.0716
-          },
-          {
-            "feature": "Loan_Amount",
-            "value": 0.05511
-          },
-          {
-            "feature": "Total_Income",
-            "value": 0.04814
+            "value": -0.03118
           },
           {
             "feature": "Employer_Category",
-            "value": 0.02998
+            "value": -0.01685
           },
           {
-            "feature": "Savings",
-            "value": -0.02602
+            "feature": "Employment_Status",
+            "value": 0.0149
           },
           {
-            "feature": "Est_Monthly_Installment",
-            "value": -0.02099
+            "feature": "Coapplicant_Income",
+            "value": 0.01111
           },
           {
-            "feature": "Existing_Loans",
-            "value": 0.01903
+            "feature": "Applicant_Income",
+            "value": -0.00913
           },
           {
-            "feature": "Dependents",
-            "value": 0.0139
-          },
-          {
-            "feature": "Loan_Term",
-            "value": 0.01356
+            "feature": "Property_Area",
+            "value": -0.0084
           },
           {
             "feature": "Loan_Purpose",
-            "value": 0.00745
+            "value": 0.00735
+          },
+          {
+            "feature": "Credit_Score",
+            "value": 0.00734
+          },
+          {
+            "feature": "Existing_Loans",
+            "value": -0.00694
+          },
+          {
+            "feature": "Dependents",
+            "value": 0.00531
+          },
+          {
+            "feature": "Loan_Amount",
+            "value": 0.00428
+          },
+          {
+            "feature": "Age",
+            "value": -0.00215
+          },
+          {
+            "feature": "Savings",
+            "value": -0.00038
+          },
+          {
+            "feature": "Collateral_Value",
+            "value": 0.0
+          },
+          {
+            "feature": "Loan_Term",
+            "value": 0.0
           }
         ],
         "summary": [
-          "The debt-to-income ratio (0.28) moved the model's score towards approval.",
-          "The credit score (775) moved the model's score towards approval.",
-          "The applicant income (7,791) moved the model's score towards approval.",
-          "The property area (Rural) moved the model's score towards rejection.",
-          "The collateral coverage of the loan (1.11) moved the model's score towards rejection.",
-          "The employment status (Contract) moved the model's score towards approval."
+          "The debt-to-income ratio (0.28) moved the model's score towards approval by about 4.5 percentage points compared with a typical value.",
+          "The education level (Not Graduate) moved the model's score towards rejection by about 3.1 percentage points compared with a typical value.",
+          "The employer category (MNC) moved the model's score towards rejection by about 1.7 percentage points compared with a typical value.",
+          "The employment status (Contract) moved the model's score towards approval by about 1.5 percentage points compared with a typical value.",
+          "The co-applicant income (7,138) moved the model's score towards approval by about 1.1 percentage points compared with a typical value.",
+          "The applicant income (7,791) moved the model's score towards rejection by about 0.9 percentage points compared with a typical value."
         ]
       }
     },
     "rejected": {
-      "score": 0.0005812614690512419,
+      "score": 0.0005548513083281066,
       "explanation": {
-        "base_value": -2.98642287525322,
-        "output_space": "log-odds",
+        "method": "single-feature substitution with typical training values",
+        "output_space": "score",
+        "score": 0.00055,
+        "reference_values": {
+          "Applicant_Income": 10524.0,
+          "Coapplicant_Income": 5179.0,
+          "Age": 40.0,
+          "Dependents": 1.0,
+          "Credit_Score": 672.0,
+          "Existing_Loans": 2.0,
+          "DTI_Ratio": 0.34,
+          "Savings": 9392.5,
+          "Collateral_Value": 24222.0,
+          "Loan_Amount": 20789.0,
+          "Loan_Term": 48.0,
+          "Employment_Status": "Salaried",
+          "Loan_Purpose": "Car",
+          "Property_Area": "Urban",
+          "Education_Level": "Graduate",
+          "Employer_Category": "Private"
+        },
         "contributions": [
           {
             "feature": "Credit_Score",
-            "value": -2.74554
+            "value": -0.02193
           },
           {
             "feature": "DTI_Ratio",
-            "value": -2.48184
-          },
-          {
-            "feature": "Savings",
-            "value": 0.23106
-          },
-          {
-            "feature": "Total_Income",
-            "value": -0.21553
+            "value": -0.00343
           },
           {
             "feature": "Collateral_Value",
-            "value": 0.19337
-          },
-          {
-            "feature": "Loan_To_Income",
-            "value": 0.14876
-          },
-          {
-            "feature": "Property_Area",
-            "value": 0.13669
-          },
-          {
-            "feature": "Age",
-            "value": 0.12719
-          },
-          {
-            "feature": "Applicant_Income",
-            "value": 0.09522
-          },
-          {
-            "feature": "Employment_Status",
-            "value": 0.07195
-          },
-          {
-            "feature": "Savings_To_Loan",
-            "value": -0.06767
-          },
-          {
-            "feature": "Existing_Loans",
-            "value": 0.02711
-          },
-          {
-            "feature": "Collateral_Coverage",
-            "value": -0.02506
-          },
-          {
-            "feature": "Dependents",
-            "value": 0.025
-          },
-          {
-            "feature": "Est_Monthly_Installment",
-            "value": -0.02099
-          },
-          {
-            "feature": "Coapplicant_Income",
-            "value": 0.01878
-          },
-          {
-            "feature": "Loan_Term",
-            "value": 0.01118
-          },
-          {
-            "feature": "Loan_Purpose",
-            "value": 0.0066
+            "value": 0.0003
           },
           {
             "feature": "Education_Level",
-            "value": 0.00647
+            "value": 0.00027
+          },
+          {
+            "feature": "Savings",
+            "value": 0.00024
           },
           {
             "feature": "Employer_Category",
-            "value": -0.00587
+            "value": 0.00023
+          },
+          {
+            "feature": "Applicant_Income",
+            "value": 0.00021
+          },
+          {
+            "feature": "Property_Area",
+            "value": -0.00017
+          },
+          {
+            "feature": "Coapplicant_Income",
+            "value": 0.00015
           },
           {
             "feature": "Loan_Amount",
-            "value": -0.00018
+            "value": 0.00013
+          },
+          {
+            "feature": "Loan_Term",
+            "value": 0.00011
+          },
+          {
+            "feature": "Dependents",
+            "value": 7e-05
+          },
+          {
+            "feature": "Loan_Purpose",
+            "value": 6e-05
+          },
+          {
+            "feature": "Existing_Loans",
+            "value": -4e-05
+          },
+          {
+            "feature": "Employment_Status",
+            "value": 4e-05
+          },
+          {
+            "feature": "Age",
+            "value": 0.0
           }
         ],
         "summary": [
-          "The credit score (589) moved the model's score towards rejection.",
-          "The debt-to-income ratio (0.53) moved the model's score towards rejection.",
-          "The savings (19,464) moved the model's score towards approval.",
-          "The combined monthly income (25,771) moved the model's score towards rejection.",
-          "The collateral value (2,036) moved the model's score towards approval.",
-          "The loan-to-annual-income ratio (0.09) moved the model's score towards approval."
+          "The credit score (589) moved the model's score towards rejection by about 2.2 percentage points compared with a typical value."
         ]
       }
     }
   },
-  "disclaimer": "SHAP values describe how this model's score responds to each input, based on patterns in historical approval decisions. They are not causal effects and are not the reasons a bank must use to approve or reject a loan."
+  "disclaimer": "Importance and contributions describe how this model's score responds to each input, based on patterns in historical approval decisions. They are not causal effects and are not the reasons a bank must use to approve or reject a loan."
 }

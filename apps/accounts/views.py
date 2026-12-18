@@ -8,7 +8,6 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods, require_POST
-from drf_spectacular.utils import extend_schema
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
@@ -69,7 +68,6 @@ def logout_view(request):
     return redirect("login")
 
 
-@extend_schema(responses=UserSerializer, tags=["auth"])
 @api_view(["GET"])
 def me(request):
     return Response(UserSerializer(request.user).data)
@@ -79,7 +77,6 @@ class LoginRateThrottle(ScopedRateThrottle):
     scope = "login"
 
 
-@extend_schema(request=TokenRequestSerializer, responses={200: {"type": "object", "properties": {"token": {"type": "string"}}}}, tags=["auth"])
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @throttle_classes([LoginRateThrottle])

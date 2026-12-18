@@ -65,8 +65,8 @@
   const imp = m.global_importance;
   document.getElementById('ex-disclaimer').textContent = m.explainability_disclaimer || '';
   if (!imp.length) ui.empty(document.getElementById('c-imp').parentElement, 'bar-chart', 'Not available', 'Explainability artefact missing.');
-  else new Chart(document.getElementById('c-imp'), { type: 'bar', data: { labels: imp.map(r => LABELS[r.feature] || r.feature), datasets: [{ label: 'mean |SHAP|', data: imp.map(r => r.mean_abs_shap), backgroundColor: imp.map((r, i) => i < 2 ? COLORS.primary : '#8fb0ee'), borderRadius: 5 }] },
-    options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid, title: { display: true, text: `mean |SHAP value| (${m.explanation_space || 'log-odds'})` } }, y: { grid: { display: false } } } } });
+  else new Chart(document.getElementById('c-imp'), { type: 'bar', data: { labels: imp.map(r => LABELS[r.feature] || r.feature), datasets: [{ label: 'ROC-AUC drop', data: imp.map(r => r.importance), backgroundColor: imp.map((r, i) => i < 2 ? COLORS.primary : '#8fb0ee'), borderRadius: 5 }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid, title: { display: true, text: 'drop in ROC-AUC when the input is shuffled' } }, y: { grid: { display: false } } } } });
 
   // ---------- fairness ----------
   const fa = m.fairness, attrs = Object.keys(fa.by_group || {});

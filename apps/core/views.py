@@ -62,14 +62,13 @@ def api_docs(request):
         ("POST", "/api/applications/", "Submit a new application (validated)"),
         ("GET", "/api/applications/{id}/", "Application detail with latest prediction and review"),
         ("POST", "/api/applications/{id}/predict/", "Run the trained ML pipeline and store the prediction"),
-        ("GET", "/api/applications/{id}/prediction/", "Latest prediction with SHAP explanation"),
+        ("GET", "/api/applications/{id}/prediction/", "Latest prediction with feature-contribution explanation"),
         ("GET", "/api/applications/{id}/predictions/", "Prediction history"),
         ("POST", "/api/applications/{id}/review/", "Record the final human decision and notes"),
         ("GET", "/api/applications/{id}/reviews/", "Review history"),
         ("GET", "/api/applications/{id}/audit/", "Audit trail"),
         ("GET", "/api/dashboard/summary/", "Live dashboard statistics from the database"),
         ("GET", "/api/model/metrics/", "Evaluation metrics, model comparison, feature importance, fairness"),
-        ("GET", "/api/schema/", "OpenAPI 3 schema"),
     ]
     return render(request, "pages/api_docs.html", {"nav": "api", "endpoints": endpoints})
 

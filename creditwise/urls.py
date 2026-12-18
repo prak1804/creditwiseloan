@@ -1,6 +1,5 @@
 from django.contrib import admin
 from django.urls import include, path
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
 from apps.accounts import views as auth_views
@@ -18,8 +17,6 @@ api = [
     path("model/metrics/", analytics_api.model_metrics, name="api-model-metrics"),
     path("auth/me/", auth_views.me, name="api-me"),
     path("auth/token/", auth_views.obtain_token, name="api-token"),
-    path("schema/", SpectacularAPIView.as_view(), name="api-schema"),
-    path("docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs-swagger"),
     path("", include(router.urls)),
 ]
 

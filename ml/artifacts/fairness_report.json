@@ -1,13 +1,13 @@
 {
   "model_version": "1.0.0",
-  "threshold": 0.44,
+  "threshold": 0.37,
   "min_group_size_for_conclusions": 30,
   "method": "Out-of-fold predictions (5-fold stratified CV) on all labelled rows with the selected model configuration",
   "overall": {
     "n": 950,
     "actual_approval_rate": 0.3137,
-    "predicted_approval_rate": 0.3379,
-    "oof_roc_auc": 0.9878
+    "predicted_approval_rate": 0.3484,
+    "oof_roc_auc": 0.9826
   },
   "by_group_oof": {
     "Gender": {
@@ -16,38 +16,38 @@
           "n": 365,
           "sufficient_sample": true,
           "actual_approval_rate": 0.3425,
-          "predicted_approval_rate": 0.3644,
+          "predicted_approval_rate": 0.3726,
           "tpr": 1.0,
-          "fpr": 0.0333,
-          "precision": 0.9398,
-          "accuracy": 0.9781
+          "fpr": 0.0458,
+          "precision": 0.9191,
+          "accuracy": 0.9699
         },
         "Male": {
           "n": 538,
           "sufficient_sample": true,
           "actual_approval_rate": 0.2881,
-          "predicted_approval_rate": 0.316,
-          "tpr": 0.9613,
-          "fpr": 0.0548,
-          "precision": 0.8765,
+          "predicted_approval_rate": 0.3271,
+          "tpr": 0.9806,
+          "fpr": 0.0627,
+          "precision": 0.8636,
           "accuracy": 0.9498
         },
         "Missing": {
           "n": 47,
           "sufficient_sample": true,
           "actual_approval_rate": 0.383,
-          "predicted_approval_rate": 0.383,
-          "tpr": 0.9444,
+          "predicted_approval_rate": 0.4043,
+          "tpr": 1.0,
           "fpr": 0.0345,
-          "precision": 0.9444,
-          "accuracy": 0.9574
+          "precision": 0.9474,
+          "accuracy": 0.9787
         }
       },
       "summary": {
-        "demographic_parity_difference": 0.0484,
-        "disparate_impact_ratio": 0.8672,
-        "equal_opportunity_difference": 0.0387,
-        "fpr_difference": 0.0215
+        "demographic_parity_difference": 0.0455,
+        "disparate_impact_ratio": 0.8779,
+        "equal_opportunity_difference": 0.0194,
+        "fpr_difference": 0.0169
       }
     },
     "Marital_Status": {
@@ -56,38 +56,38 @@
           "n": 567,
           "sufficient_sample": true,
           "actual_approval_rate": 0.2998,
-          "predicted_approval_rate": 0.3157,
-          "tpr": 0.9706,
-          "fpr": 0.0353,
-          "precision": 0.9218,
-          "accuracy": 0.9665
+          "predicted_approval_rate": 0.328,
+          "tpr": 0.9882,
+          "fpr": 0.0453,
+          "precision": 0.9032,
+          "accuracy": 0.9647
         },
         "Missing": {
           "n": 48,
           "sufficient_sample": true,
           "actual_approval_rate": 0.3125,
-          "predicted_approval_rate": 0.3333,
+          "predicted_approval_rate": 0.375,
           "tpr": 1.0,
-          "fpr": 0.0303,
-          "precision": 0.9375,
-          "accuracy": 0.9792
+          "fpr": 0.0909,
+          "precision": 0.8333,
+          "accuracy": 0.9375
         },
         "Single": {
           "n": 335,
           "sufficient_sample": true,
           "actual_approval_rate": 0.3373,
-          "predicted_approval_rate": 0.3761,
-          "tpr": 0.9823,
+          "predicted_approval_rate": 0.3791,
+          "tpr": 0.9912,
           "fpr": 0.0676,
-          "precision": 0.881,
-          "accuracy": 0.9493
+          "precision": 0.8819,
+          "accuracy": 0.9522
         }
       },
       "summary": {
-        "demographic_parity_difference": 0.0604,
-        "disparate_impact_ratio": 0.8394,
-        "equal_opportunity_difference": 0.0117,
-        "fpr_difference": 0.0323
+        "demographic_parity_difference": 0.0511,
+        "disparate_impact_ratio": 0.8652,
+        "equal_opportunity_difference": 0.003,
+        "fpr_difference": 0.0223
       }
     },
     "Age_Band": {
@@ -96,48 +96,48 @@
           "n": 353,
           "sufficient_sample": true,
           "actual_approval_rate": 0.3711,
-          "predicted_approval_rate": 0.3994,
+          "predicted_approval_rate": 0.4108,
           "tpr": 0.9924,
-          "fpr": 0.0495,
-          "precision": 0.922,
-          "accuracy": 0.966
+          "fpr": 0.0676,
+          "precision": 0.8966,
+          "accuracy": 0.9547
         },
         "45+": {
           "n": 351,
           "sufficient_sample": true,
           "actual_approval_rate": 0.2849,
-          "predicted_approval_rate": 0.3191,
-          "tpr": 0.96,
+          "predicted_approval_rate": 0.3248,
+          "tpr": 0.98,
           "fpr": 0.0637,
-          "precision": 0.8571,
-          "accuracy": 0.943
+          "precision": 0.8596,
+          "accuracy": 0.9487
         },
         "<30": {
           "n": 198,
           "sufficient_sample": true,
           "actual_approval_rate": 0.2727,
-          "predicted_approval_rate": 0.2778,
-          "tpr": 0.963,
-          "fpr": 0.0208,
-          "precision": 0.9455,
-          "accuracy": 0.9747
+          "predicted_approval_rate": 0.2929,
+          "tpr": 1.0,
+          "fpr": 0.0278,
+          "precision": 0.931,
+          "accuracy": 0.9798
         },
         "Missing": {
           "n": 48,
           "sufficient_sample": true,
           "actual_approval_rate": 0.2708,
-          "predicted_approval_rate": 0.2708,
+          "predicted_approval_rate": 0.2917,
           "tpr": 1.0,
-          "fpr": 0.0,
-          "precision": 1.0,
-          "accuracy": 1.0
+          "fpr": 0.0286,
+          "precision": 0.9286,
+          "accuracy": 0.9792
         }
       },
       "summary": {
-        "demographic_parity_difference": 0.1216,
-        "disparate_impact_ratio": 0.6955,
-        "equal_opportunity_difference": 0.0324,
-        "fpr_difference": 0.0429
+        "demographic_parity_difference": 0.1179,
+        "disparate_impact_ratio": 0.713,
+        "equal_opportunity_difference": 0.02,
+        "fpr_difference": 0.0398
       }
     },
     "Property_Area": {
@@ -156,38 +156,38 @@
           "n": 278,
           "sufficient_sample": true,
           "actual_approval_rate": 0.3022,
-          "predicted_approval_rate": 0.3489,
-          "tpr": 0.9881,
-          "fpr": 0.0722,
-          "precision": 0.8557,
+          "predicted_approval_rate": 0.3561,
+          "tpr": 1.0,
+          "fpr": 0.0773,
+          "precision": 0.8485,
           "accuracy": 0.946
         },
         "Semiurban": {
           "n": 180,
           "sufficient_sample": true,
           "actual_approval_rate": 0.3,
-          "predicted_approval_rate": 0.3222,
-          "tpr": 0.963,
-          "fpr": 0.0476,
-          "precision": 0.8966,
-          "accuracy": 0.9556
+          "predicted_approval_rate": 0.3278,
+          "tpr": 0.9444,
+          "fpr": 0.0635,
+          "precision": 0.8644,
+          "accuracy": 0.9389
         },
         "Urban": {
           "n": 443,
           "sufficient_sample": true,
           "actual_approval_rate": 0.3183,
-          "predicted_approval_rate": 0.3273,
-          "tpr": 0.9716,
-          "fpr": 0.0265,
-          "precision": 0.9448,
-          "accuracy": 0.9729
+          "predicted_approval_rate": 0.3431,
+          "tpr": 1.0,
+          "fpr": 0.0364,
+          "precision": 0.9276,
+          "accuracy": 0.9752
         }
       },
       "summary": {
-        "demographic_parity_difference": 0.0267,
-        "disparate_impact_ratio": 0.9235,
-        "equal_opportunity_difference": 0.0251,
-        "fpr_difference": 0.0457
+        "demographic_parity_difference": 0.0283,
+        "disparate_impact_ratio": 0.9205,
+        "equal_opportunity_difference": 0.0556,
+        "fpr_difference": 0.0409
       }
     },
     "Education_Level": {
@@ -196,21 +196,21 @@
           "n": 638,
           "sufficient_sample": true,
           "actual_approval_rate": 0.3276,
-          "predicted_approval_rate": 0.3433,
-          "tpr": 0.9713,
-          "fpr": 0.0373,
-          "precision": 0.9269,
-          "accuracy": 0.9655
+          "predicted_approval_rate": 0.3574,
+          "tpr": 0.9856,
+          "fpr": 0.0513,
+          "precision": 0.9035,
+          "accuracy": 0.9608
         },
         "Missing": {
           "n": 47,
           "sufficient_sample": true,
           "actual_approval_rate": 0.3617,
-          "predicted_approval_rate": 0.383,
-          "tpr": 0.9412,
+          "predicted_approval_rate": 0.4043,
+          "tpr": 1.0,
           "fpr": 0.0667,
-          "precision": 0.8889,
-          "accuracy": 0.9362
+          "precision": 0.8947,
+          "accuracy": 0.9574
         },
         "Not Graduate": {
           "n": 265,
@@ -224,10 +224,10 @@
         }
       },
       "summary": {
-        "demographic_parity_difference": 0.0263,
-        "disparate_impact_ratio": 0.9234,
-        "equal_opportunity_difference": 0.0287,
-        "fpr_difference": 0.0249
+        "demographic_parity_difference": 0.0404,
+        "disparate_impact_ratio": 0.887,
+        "equal_opportunity_difference": 0.0144,
+        "fpr_difference": 0.0109
       }
     },
     "Employment_Status": {
@@ -236,58 +236,58 @@
           "n": 199,
           "sufficient_sample": true,
           "actual_approval_rate": 0.397,
-          "predicted_approval_rate": 0.407,
-          "tpr": 0.9747,
-          "fpr": 0.0333,
-          "precision": 0.9506,
-          "accuracy": 0.9698
+          "predicted_approval_rate": 0.4322,
+          "tpr": 1.0,
+          "fpr": 0.0583,
+          "precision": 0.9186,
+          "accuracy": 0.9648
         },
         "Missing": {
           "n": 44,
           "sufficient_sample": true,
           "actual_approval_rate": 0.2955,
-          "predicted_approval_rate": 0.3636,
-          "tpr": 1.0,
-          "fpr": 0.0968,
-          "precision": 0.8125,
+          "predicted_approval_rate": 0.3182,
+          "tpr": 0.9231,
+          "fpr": 0.0645,
+          "precision": 0.8571,
           "accuracy": 0.9318
         },
         "Salaried": {
           "n": 448,
           "sufficient_sample": true,
           "actual_approval_rate": 0.2924,
-          "predicted_approval_rate": 0.3192,
-          "tpr": 0.9695,
-          "fpr": 0.0505,
-          "precision": 0.8881,
-          "accuracy": 0.9554
+          "predicted_approval_rate": 0.3214,
+          "tpr": 0.9847,
+          "fpr": 0.0473,
+          "precision": 0.8958,
+          "accuracy": 0.9621
         },
         "Self-employed": {
           "n": 173,
           "sufficient_sample": true,
           "actual_approval_rate": 0.3121,
-          "predicted_approval_rate": 0.3353,
-          "tpr": 0.9815,
-          "fpr": 0.042,
-          "precision": 0.9138,
-          "accuracy": 0.9653
+          "predicted_approval_rate": 0.3642,
+          "tpr": 1.0,
+          "fpr": 0.0756,
+          "precision": 0.8571,
+          "accuracy": 0.948
         },
         "Unemployed": {
           "n": 86,
           "sufficient_sample": true,
           "actual_approval_rate": 0.2442,
-          "predicted_approval_rate": 0.2674,
+          "predicted_approval_rate": 0.2791,
           "tpr": 1.0,
-          "fpr": 0.0308,
-          "precision": 0.913,
-          "accuracy": 0.9767
+          "fpr": 0.0462,
+          "precision": 0.875,
+          "accuracy": 0.9651
         }
       },
       "summary": {
-        "demographic_parity_difference": 0.1396,
-        "disparate_impact_ratio": 0.657,
-        "equal_opportunity_difference": 0.0305,
-        "fpr_difference": 0.0197
+        "demographic_parity_difference": 0.1531,
+        "disparate_impact_ratio": 0.6458,
+        "equal_opportunity_difference": 0.0153,
+        "fpr_difference": 0.0294
       }
     }
   },
@@ -378,11 +378,11 @@
           "n": 64,
           "sufficient_sample": true,
           "actual_approval_rate": 0.4375,
-          "predicted_approval_rate": 0.5156,
+          "predicted_approval_rate": 0.5,
           "tpr": 1.0,
-          "fpr": 0.1389,
-          "precision": 0.8485,
-          "accuracy": 0.9219
+          "fpr": 0.1111,
+          "precision": 0.875,
+          "accuracy": 0.9375
         },
         "45+": {
           "n": 72,
@@ -398,11 +398,11 @@
           "n": 44,
           "sufficient_sample": true,
           "actual_approval_rate": 0.1591,
-          "predicted_approval_rate": 0.1136,
+          "predicted_approval_rate": 0.1364,
           "tpr": 0.7143,
-          "fpr": 0.0,
-          "precision": 1.0,
-          "accuracy": 0.9545
+          "fpr": 0.027,
+          "precision": 0.8333,
+          "accuracy": 0.9318
         },
         "Missing": {
           "n": 10,
@@ -416,10 +416,10 @@
         }
       },
       "summary": {
-        "demographic_parity_difference": 0.402,
-        "disparate_impact_ratio": 0.2203,
+        "demographic_parity_difference": 0.3636,
+        "disparate_impact_ratio": 0.2728,
         "equal_opportunity_difference": 0.2857,
-        "fpr_difference": 0.1389
+        "fpr_difference": 0.0841
       }
     },
     "Property_Area": {
@@ -575,16 +575,16 @@
   },
   "ablation_with_sensitive_features": {
     "Gender": {
-      "demographic_parity_difference": 0.053,
-      "disparate_impact_ratio": 0.8556,
-      "equal_opportunity_difference": 0.0387,
-      "fpr_difference": 0.0147
+      "demographic_parity_difference": 0.0484,
+      "disparate_impact_ratio": 0.8672,
+      "equal_opportunity_difference": 0.0436,
+      "fpr_difference": 0.0226
     },
     "Marital_Status": {
-      "demographic_parity_difference": 0.0574,
-      "disparate_impact_ratio": 0.8462,
-      "equal_opportunity_difference": 0.0117,
-      "fpr_difference": 0.0278
+      "demographic_parity_difference": 0.0526,
+      "disparate_impact_ratio": 0.8579,
+      "equal_opportunity_difference": 0.0088,
+      "fpr_difference": 0.0228
     }
   },
   "proxy_check": {

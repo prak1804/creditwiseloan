@@ -1,0 +1,8 @@
+# Offline analysis only (EDA figures, evaluation plots, regenerating the EDA notebook).
+# Not installed in the web container.
+-r requirements.txt
+matplotlib==3.11.2
+jupyter==1.1.1
+nbconvert>=7.16
+nbformat>=5.10
+ipykernel>=6.29

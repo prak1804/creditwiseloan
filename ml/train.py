@@ -26,11 +26,6 @@ from .evaluate import (best_f1_threshold, classification_metrics, expected_calib
 from .features import build_pipeline
 from .model import CreditWiseModel, PlattCalibrator
 
-try:
-    from xgboost import XGBClassifier
-except ImportError:  # optional
-    XGBClassifier = None
-
 RS = config.RANDOM_STATE
 
 
@@ -43,9 +38,6 @@ def candidates():
         "Random Forest": (RandomForestClassifier(n_estimators=300, random_state=RS, n_jobs=-1), False,
                           {"model__max_depth": [4, 6, 10, None], "model__min_samples_leaf": [1, 5, 10]}),
     }
-    if XGBClassifier is not None:
-        c["XGBoost"] = (XGBClassifier(n_estimators=300, learning_rate=0.05, eval_metric="logloss", random_state=RS, n_jobs=2), False,
-                        {"model__max_depth": [2, 3, 4], "model__subsample": [0.8, 1.0], "model__min_child_weight": [1, 5]})
     return c
 
 
@@ -83,7 +75,7 @@ def main():
 
     # Selection: highest validation ROC-AUC + PR-AUC (threshold-free, robust to imbalance); prefer simpler model
     # when within 0.01 ROC-AUC because simpler models are easier to explain and audit.
-    complexity = {"Logistic Regression": 0, "Decision Tree": 1, "Random Forest": 2, "XGBoost": 3}
+    complexity = {"Logistic Regression": 0, "Decision Tree": 1, "Random Forest": 2}
     score = {n: (r["validation_at_0.5"]["roc_auc"] + r["validation_at_0.5"]["pr_auc"]) / 2 for n, r in results.items()}
     top = max(score.values())
     selected = min([n for n in score if score[n] >= top - 0.01], key=lambda n: complexity[n])
@@ -120,8 +112,9 @@ def main():
     val_metrics = classification_metrics(y_val, p_val_final, threshold)
     print("test:", {k: test_metrics[k] for k in ["accuracy", "precision", "recall", "f1", "roc_auc", "pr_auc"]})
 
-    background = X_train.sample(n=min(100, len(X_train)), random_state=RS).reset_index(drop=True)
-    model = CreditWiseModel(pipeline=pipe, threshold=threshold, model_name=selected, calibrator=calibrator, background=background)
+    reference = {c: float(X_train[c].median()) for c in config.MODEL_NUMERIC}
+    reference.update({c: str(X_train[c].mode().iloc[0]) for c in config.MODEL_CATEGORICAL})
+    model = CreditWiseModel(pipeline=pipe, threshold=threshold, model_name=selected, calibrator=calibrator, reference=reference)
     joblib.dump(model, config.MODEL_FILE, compress=3)
 
     # figures
@@ -156,7 +149,7 @@ def main():
                             "cv": "5-fold stratified grid search on the training split (scoring ROC-AUC)",
                             "best_params": results[selected]["best_params"],
                             "threshold_rule": "maximise F1 on validation set", "decision_threshold": threshold,
-                            "calibration": calib["decision"], "calibrated": bool(use_cal), "score_space": model.space},
+                            "calibration": calib["decision"], "calibrated": bool(use_cal), "explanation_reference_values": reference},
         "feature_schema": feature_schema,
         "metrics": {"validation": val_metrics, "test": test_metrics, "test_at_threshold_0.5": test_at_05,
                     "test_majority_class_baseline_accuracy": baseline_acc},

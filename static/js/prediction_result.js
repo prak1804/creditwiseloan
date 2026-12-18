@@ -39,7 +39,7 @@
       </div>
     </div>
     <div class="col-lg-7">
-      <div class="cw-card h-100"><div class="cw-card-header"><div><h2>Why the model scored it this way</h2><div class="sub">Feature contributions (SHAP) for this application</div></div></div>
+      <div class="cw-card h-100"><div class="cw-card-header"><div><h2>Why the model scored it this way</h2><div class="sub">Feature contributions for this application</div></div></div>
         <div class="cw-card-body" id="explain"></div></div>
     </div>
   </div>`;

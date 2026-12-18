@@ -1,7 +1,6 @@
 import logging
 
 from django.db.models import OuterRef, Q, Subquery
-from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -26,7 +25,6 @@ class PredictThrottle(ScopedRateThrottle):
     scope = "predict"
 
 
-@extend_schema(tags=["applications"])
 class LoanApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """Loan applications. List supports `search`, `status`, `recommendation`, `loan_purpose`, `property_area`, `ordering`."""
     serializer_class = LoanApplicationSerializer
@@ -51,16 +49,12 @@ class LoanApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mix
             qs = qs.filter(source=p["source"])
         return qs
 
-    @extend_schema(parameters=[OpenApiParameter("status", str, description="Comma-separated statuses"),
-                               OpenApiParameter("recommendation", str, enum=["APPROVE", "REJECT"]),
-                               OpenApiParameter("loan_purpose", str), OpenApiParameter("property_area", str), OpenApiParameter("source", str)])
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         serializer.instance = create_application(self.request.user, **serializer.validated_data)
 
-    @extend_schema(request=None, responses={201: PredictionSerializer}, summary="Run the trained model on this application")
     @action(detail=True, methods=["post"], throttle_classes=[PredictThrottle])
     def predict(self, request, pk=None):
         app = self.get_object()
@@ -71,7 +65,6 @@ class LoanApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mix
             return _error("model_unavailable", "The prediction model is currently unavailable.", status.HTTP_503_SERVICE_UNAVAILABLE)
         return Response(PredictionSerializer(pred).data, status=status.HTTP_201_CREATED)
 
-    @extend_schema(responses=PredictionSerializer, summary="Latest model recommendation")
     @action(detail=True, methods=["get"])
     def prediction(self, request, pk=None):
         pred = self.get_object().latest_prediction
@@ -79,12 +72,10 @@ class LoanApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mix
             return _error("not_found", "No prediction has been generated for this application yet.", status.HTTP_404_NOT_FOUND)
         return Response(PredictionSerializer(pred).data)
 
-    @extend_schema(responses=PredictionSerializer(many=True), summary="Prediction history")
     @action(detail=True, methods=["get"])
     def predictions(self, request, pk=None):
         return Response(PredictionSerializer(self.get_object().predictions.select_related("created_by").all(), many=True).data)
 
-    @extend_schema(request=ReviewCreateSerializer, responses={201: ReviewSerializer}, summary="Record the final human decision")
     @action(detail=True, methods=["post"])
     def review(self, request, pk=None):
         app = self.get_object()
@@ -96,12 +87,10 @@ class LoanApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mix
             return _error("forbidden" if exc.status == 403 else "conflict", str(exc), exc.status)
         return Response(ReviewSerializer(rv).data, status=status.HTTP_201_CREATED)
 
-    @extend_schema(responses=ReviewSerializer(many=True), summary="Review history")
     @action(detail=True, methods=["get"])
     def reviews(self, request, pk=None):
         return Response(ReviewSerializer(self.get_object().reviews.select_related("reviewer").all(), many=True).data)
 
-    @extend_schema(responses=AuditEventSerializer(many=True), summary="Audit trail")
     @action(detail=True, methods=["get"])
     def audit(self, request, pk=None):
         return Response(AuditEventSerializer(self.get_object().audit_events.select_related("actor").all(), many=True).data)

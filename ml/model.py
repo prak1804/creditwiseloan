@@ -3,7 +3,6 @@ threshold + explanation support. One joblib file contains everything the web app
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -11,7 +10,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
 from . import config
-from .features import original_feature_of
 
 _EPS = 1e-6
 
@@ -42,9 +40,8 @@ class CreditWiseModel:
     model_name: str
     version: str = config.MODEL_VERSION
     calibrator: PlattCalibrator | None = None
-    background: pd.DataFrame | None = None  # raw training sample for SHAP
+    reference: dict = field(default_factory=dict)  # typical training values used for explanations
     input_columns: list = field(default_factory=lambda: config.NUMERIC_FEATURES + config.CATEGORICAL_FEATURES)
-    _explainer: Any = field(default=None, repr=False, compare=False)
 
     # ---------- prediction ----------
     def _frame(self, X) -> pd.DataFrame:
@@ -55,7 +52,7 @@ class CreditWiseModel:
             if c not in df.columns:
                 df[c] = np.nan
         for c in config.NUMERIC_FEATURES:
-            df[c] = pd.to_numeric(df[c], errors="coerce")
+            df[c] = pd.to_numeric(df[c], errors="coerce").astype(float)
         for c in config.CATEGORICAL_FEATURES:
             df[c] = df[c].astype(object).where(df[c].notna(), np.nan)
         return df[self.input_columns]
@@ -71,53 +68,32 @@ class CreditWiseModel:
         return (self.predict_proba(X) >= self.threshold).astype(int)
 
     # ---------- explanation ----------
-    def _transformed(self, X):
-        pre = Pipeline(self.pipeline.steps[:-1])
-        return pre.transform(self._frame(X)), list(self.pipeline.named_steps["preprocess"].get_feature_names_out())
-
-    def explainer(self):
-        if self._explainer is None:
-            import shap
-            est = self.pipeline.named_steps["model"]
-            bg, _ = self._transformed(self.background)
-            if isinstance(est, LogisticRegression):
-                self._explainer = shap.LinearExplainer(est, bg)
-            else:
-                self._explainer = shap.TreeExplainer(est, bg, model_output="raw" if "XGB" in type(est).__name__ else "probability")
-        return self._explainer
-
-    def shap_values(self, X):
-        """SHAP values per transformed feature (log-odds for linear/XGB, probability for sklearn trees)."""
-        Xt, names = self._transformed(X)
-        sv = self.explainer().shap_values(Xt)
-        sv = np.asarray(sv)
-        if sv.ndim == 3:  # (n, features, classes)
-            sv = sv[..., 1]
-        base = self.explainer().expected_value
-        base = float(np.ravel(base)[-1])
-        return sv, names, base
-
     def explain(self, record: dict, top_k: int = 6) -> dict:
-        """Per-applicant explanation aggregated to original input features."""
-        sv, names, base = self.shap_values(record)
-        contrib: dict[str, float] = {}
-        for name, v in zip(names, sv[0]):
-            key = original_feature_of(name)
-            contrib[key] = contrib.get(key, 0.0) + float(v)
-        items = sorted(contrib.items(), key=lambda kv: -abs(kv[1]))
-        from .features import FeatureEngineer
-        shown = FeatureEngineer().transform(self._frame(record)).iloc[0].to_dict()
-        return {
-            "base_value": base,
-            "output_space": "log-odds" if self.space == "log-odds" else "probability",
-            "contributions": [{"feature": k, "value": round(v, 5)} for k, v in items],
-            "summary": human_summary(items[:top_k], shown),
-        }
+        """Local explanation by single-feature substitution (scikit-learn/NumPy only).
 
-    @property
-    def space(self) -> str:
-        est = self.pipeline.named_steps["model"]
-        return "log-odds" if isinstance(est, LogisticRegression) or "XGB" in type(est).__name__ else "probability"
+        For each model input, the applicant's value is replaced by a typical training value (median for
+        numbers, most frequent category for categories) and the model is re-scored. The contribution is
+        score(actual) - score(with typical value): positive values pushed the score towards approval.
+        Engineered ratios are recomputed automatically, so their effect is attributed to the raw inputs.
+        This describes model behaviour only; it is not causal.
+        """
+        frame = self._frame(record)
+        base_score = float(self.predict_proba(frame)[0])
+        feats = config.MODEL_NUMERIC + config.MODEL_CATEGORICAL
+        variants = pd.concat([frame] * len(feats), ignore_index=True)
+        for i, f in enumerate(feats):
+            variants.at[i, f] = self.reference[f]
+        scores = self.predict_proba(variants)
+        contrib = {f: round(base_score - float(s), 5) for f, s in zip(feats, scores)}
+        items = sorted(contrib.items(), key=lambda kv: -abs(kv[1]))
+        return {
+            "method": "single-feature substitution with typical training values",
+            "output_space": "score",
+            "score": round(base_score, 5),
+            "reference_values": {f: self.reference[f] for f in feats},
+            "contributions": [{"feature": k, "value": v} for k, v in items],
+            "summary": human_summary(items[:top_k], frame.iloc[0].to_dict()),
+        }
 
 
 LABELS = {
@@ -156,12 +132,13 @@ def _fmt(feature: str, record: dict):
 def human_summary(items, record: dict) -> list[str]:
     out = []
     for feat, val in items:
-        if abs(val) < 1e-4:
+        if abs(val) < 0.005:
             continue
         direction = "towards approval" if val > 0 else "towards rejection"
+        pts = abs(val) * 100  # percentage points of the 0-1 score
         shown = _fmt(feat, record)
         if shown is None and feat in config.NUMERIC_FEATURES + config.CATEGORICAL_FEATURES:
             shown = "missing (imputed)"
         what = f"The {feature_label(feat)}" + (f" ({shown})" if shown else "")
-        out.append(f"{what} moved the model's score {direction}.")
+        out.append(f"{what} moved the model's score {direction} by about {pts:.1f} percentage points compared with a typical value.")
     return out
