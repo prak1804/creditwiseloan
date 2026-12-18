@@ -30,7 +30,7 @@ class Command(BaseCommand):
     help = "Import complete dataset rows as new applications (labels are not imported)."
 
     def add_arguments(self, p):
-        p.add_argument("--limit", type=int, default=18)
+        p.add_argument("--limit", type=int, default=18, help="Target total number of imported applications (idempotent)")
         p.add_argument("--predict", action="store_true", help="Run the trained model on each imported application")
         p.add_argument("--as", dest="email", help="Email of the user recorded as creator (default: first admin)")
         p.add_argument("--csv", default=str(config.RAW_DATA))
@@ -45,8 +45,9 @@ class Command(BaseCommand):
         df = df.sort_values(["_unlabelled", config.ID_COL], ascending=[False, True])
         existing = set(LoanApplication.objects.filter(source=LoanApplication.Source.CSV_IMPORT).values_list("source_applicant_id", flat=True))
         created = predicted = 0
+        remaining = max(0, limit - len(existing))
         for _, row in df.iterrows():
-            if created >= limit:
+            if created >= remaining:
                 break
             aid = int(row[config.ID_COL])
             if aid in existing:

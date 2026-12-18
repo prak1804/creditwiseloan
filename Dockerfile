@@ -9,11 +9,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# libgomp (OpenMP) is needed by XGBoost at runtime. SKIP_APT=1 is only for build environments
-# without access to Debian mirrors; the image then relies on a libgomp bundled by scikit-learn's wheel.
-ARG SKIP_APT=0
-RUN if [ "$SKIP_APT" != "1" ]; then apt-get update && apt-get install -y --no-install-recommends libgomp1 && apt-get clean && rm -rf /var/lib/apt/lists/*; fi
-
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 

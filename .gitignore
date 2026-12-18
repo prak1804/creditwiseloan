@@ -30,3 +30,4 @@ logs/
 
 # Local tool output
 screenshots_raw/
+.wheels/
