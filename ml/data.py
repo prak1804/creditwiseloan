@@ -5,6 +5,7 @@ in reports/data_cleaning.md.
 """
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from . import config
@@ -20,8 +21,9 @@ def normalise_categories(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     for col in config.CATEGORICAL_FEATURES + [config.TARGET]:
         if col in out.columns:
-            out[col] = out[col].astype("string").str.strip()
-            out[col] = out[col].where(out[col] != "", pd.NA)
+            s = out[col].astype(object)
+            s = s.map(lambda v: v.strip() if isinstance(v, str) else v)
+            out[col] = s.where(s.notna() & (s != ""), np.nan).astype(object)
     return out
 
 

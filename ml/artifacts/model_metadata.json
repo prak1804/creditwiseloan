@@ -1,0 +1,593 @@
+{
+  "model_version": "1.0.0",
+  "model_name": "XGBoost",
+  "training_date": "2026-12-18T17:55:34+00:00",
+  "target_definition": "Historical loan approval decision (1 = Approved, 0 = Rejected). NOT repayment or default.",
+  "dataset": {
+    "file": "data/raw/loan_approval_data.csv",
+    "rows": 1000,
+    "labelled_rows": 950,
+    "unlabelled_rows_excluded": 50,
+    "approval_rate_labelled": 0.3137
+  },
+  "split": {
+    "strategy": "stratified 60/20/20 train/validation/test",
+    "random_state": 42,
+    "train": 570,
+    "validation": 190,
+    "test": 190
+  },
+  "training_config": {
+    "selection_rule": "max mean(validation ROC-AUC, PR-AUC); simpler model preferred within 0.01",
+    "cv": "5-fold stratified grid search on the training split (scoring ROC-AUC)",
+    "best_params": {
+      "max_depth": 2,
+      "min_child_weight": 1,
+      "subsample": 0.8
+    },
+    "threshold_rule": "maximise F1 on validation set",
+    "decision_threshold": 0.44,
+    "calibration": "Raw model scores kept: cross-fitted Platt calibration did not improve the validation Brier score",
+    "calibrated": false,
+    "score_space": "log-odds"
+  },
+  "feature_schema": {
+    "numeric": {
+      "Applicant_Income": {
+        "min_observed": 2009.0,
+        "max_observed": 19988.0,
+        "median": 10452.5,
+        "allowed_range": [
+          0,
+          1000000
+        ]
+      },
+      "Coapplicant_Income": {
+        "min_observed": 1.0,
+        "max_observed": 9996.0,
+        "median": 5143.0,
+        "allowed_range": [
+          0,
+          1000000
+        ]
+      },
+      "Age": {
+        "min_observed": 21.0,
+        "max_observed": 59.0,
+        "median": 40.0,
+        "allowed_range": [
+          18,
+          75
+        ]
+      },
+      "Dependents": {
+        "min_observed": 0.0,
+        "max_observed": 3.0,
+        "median": 1.0,
+        "allowed_range": [
+          0,
+          10
+        ]
+      },
+      "Credit_Score": {
+        "min_observed": 550.0,
+        "max_observed": 799.0,
+        "median": 677.0,
+        "allowed_range": [
+          300,
+          900
+        ]
+      },
+      "Existing_Loans": {
+        "min_observed": 0.0,
+        "max_observed": 4.0,
+        "median": 2.0,
+        "allowed_range": [
+          0,
+          20
+        ]
+      },
+      "DTI_Ratio": {
+        "min_observed": 0.1,
+        "max_observed": 0.6,
+        "median": 0.34,
+        "allowed_range": [
+          0.0,
+          1.0
+        ]
+      },
+      "Savings": {
+        "min_observed": 73.0,
+        "max_observed": 19996.0,
+        "median": 9910.0,
+        "allowed_range": [
+          0,
+          10000000
+        ]
+      },
+      "Collateral_Value": {
+        "min_observed": 36.0,
+        "max_observed": 49954.0,
+        "median": 24059.0,
+        "allowed_range": [
+          0,
+          10000000
+        ]
+      },
+      "Loan_Amount": {
+        "min_observed": 1015.0,
+        "max_observed": 39995.0,
+        "median": 21282.0,
+        "allowed_range": [
+          1,
+          10000000
+        ]
+      },
+      "Loan_Term": {
+        "min_observed": 12.0,
+        "max_observed": 84.0,
+        "median": 48.0,
+        "allowed_range": [
+          1,
+          480
+        ]
+      }
+    },
+    "categorical": {
+      "Employment_Status": [
+        "Contract",
+        "Salaried",
+        "Self-employed",
+        "Unemployed"
+      ],
+      "Marital_Status": [
+        "Married",
+        "Single"
+      ],
+      "Loan_Purpose": [
+        "Business",
+        "Car",
+        "Education",
+        "Home",
+        "Personal"
+      ],
+      "Property_Area": [
+        "Rural",
+        "Semiurban",
+        "Urban"
+      ],
+      "Education_Level": [
+        "Graduate",
+        "Not Graduate"
+      ],
+      "Gender": [
+        "Female",
+        "Male"
+      ],
+      "Employer_Category": [
+        "Business",
+        "Government",
+        "MNC",
+        "Private",
+        "Unemployed"
+      ]
+    },
+    "used_by_model": [
+      "Applicant_Income",
+      "Coapplicant_Income",
+      "Age",
+      "Dependents",
+      "Credit_Score",
+      "Existing_Loans",
+      "DTI_Ratio",
+      "Savings",
+      "Collateral_Value",
+      "Loan_Amount",
+      "Loan_Term",
+      "Employment_Status",
+      "Loan_Purpose",
+      "Property_Area",
+      "Education_Level",
+      "Employer_Category"
+    ],
+    "engineered": [
+      "Total_Income",
+      "Loan_To_Income",
+      "Collateral_Coverage",
+      "Savings_To_Loan",
+      "Est_Monthly_Installment"
+    ],
+    "excluded_sensitive": [
+      "Gender",
+      "Marital_Status"
+    ],
+    "excluded_identifier": [
+      "Applicant_ID"
+    ]
+  },
+  "metrics": {
+    "validation": {
+      "threshold": 0.44,
+      "accuracy": 0.9737,
+      "balanced_accuracy": 0.9808,
+      "precision": 0.9231,
+      "recall": 1.0,
+      "f1": 0.96,
+      "roc_auc": 0.9777,
+      "pr_auc": 0.9185,
+      "brier": 0.0323,
+      "confusion_matrix": {
+        "tn": 125,
+        "fp": 5,
+        "fn": 0,
+        "tp": 60
+      },
+      "n": 190
+    },
+    "test": {
+      "threshold": 0.44,
+      "accuracy": 0.9526,
+      "balanced_accuracy": 0.9564,
+      "precision": 0.8923,
+      "recall": 0.9667,
+      "f1": 0.928,
+      "roc_auc": 0.9787,
+      "pr_auc": 0.941,
+      "brier": 0.0425,
+      "confusion_matrix": {
+        "tn": 123,
+        "fp": 7,
+        "fn": 2,
+        "tp": 58
+      },
+      "n": 190
+    },
+    "test_at_threshold_0.5": {
+      "threshold": 0.5,
+      "accuracy": 0.9474,
+      "balanced_accuracy": 0.9481,
+      "precision": 0.8906,
+      "recall": 0.95,
+      "f1": 0.9194,
+      "roc_auc": 0.9787,
+      "pr_auc": 0.941,
+      "brier": 0.0425,
+      "confusion_matrix": {
+        "tn": 123,
+        "fp": 7,
+        "fn": 3,
+        "tp": 57
+      },
+      "n": 190
+    },
+    "test_majority_class_baseline_accuracy": 0.6842
+  },
+  "calibration": {
+    "validation_raw": {
+      "brier": 0.0323,
+      "ece": 0.0406
+    },
+    "test_raw": {
+      "brier": 0.0425,
+      "ece": 0.0451
+    },
+    "test_platt": {
+      "brier": 0.0452,
+      "ece": 0.0357
+    },
+    "validation_crossfit": {
+      "brier_raw": 0.0323,
+      "brier_platt": 0.0339
+    },
+    "decision": "Raw model scores kept: cross-fitted Platt calibration did not improve the validation Brier score"
+  },
+  "threshold_table_validation": [
+    {
+      "threshold": 0.1,
+      "precision": 0.8108,
+      "recall": 1.0,
+      "f1": 0.8955,
+      "accuracy": 0.9263
+    },
+    {
+      "threshold": 0.15,
+      "precision": 0.8571,
+      "recall": 1.0,
+      "f1": 0.9231,
+      "accuracy": 0.9474
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.8571,
+      "recall": 1.0,
+      "f1": 0.9231,
+      "accuracy": 0.9474
+    },
+    {
+      "threshold": 0.25,
+      "precision": 0.8571,
+      "recall": 1.0,
+      "f1": 0.9231,
+      "accuracy": 0.9474
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.8696,
+      "recall": 1.0,
+      "f1": 0.9302,
+      "accuracy": 0.9526
+    },
+    {
+      "threshold": 0.35,
+      "precision": 0.8824,
+      "recall": 1.0,
+      "f1": 0.9375,
+      "accuracy": 0.9579
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.8955,
+      "recall": 1.0,
+      "f1": 0.9449,
+      "accuracy": 0.9632
+    },
+    {
+      "threshold": 0.45,
+      "precision": 0.9231,
+      "recall": 1.0,
+      "f1": 0.96,
+      "accuracy": 0.9737
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.9231,
+      "recall": 1.0,
+      "f1": 0.96,
+      "accuracy": 0.9737
+    },
+    {
+      "threshold": 0.55,
+      "precision": 0.9231,
+      "recall": 1.0,
+      "f1": 0.96,
+      "accuracy": 0.9737
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.9206,
+      "recall": 0.9667,
+      "f1": 0.9431,
+      "accuracy": 0.9632
+    },
+    {
+      "threshold": 0.65,
+      "precision": 0.9206,
+      "recall": 0.9667,
+      "f1": 0.9431,
+      "accuracy": 0.9632
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.918,
+      "recall": 0.9333,
+      "f1": 0.9256,
+      "accuracy": 0.9526
+    },
+    {
+      "threshold": 0.75,
+      "precision": 0.918,
+      "recall": 0.9333,
+      "f1": 0.9256,
+      "accuracy": 0.9526
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.9138,
+      "recall": 0.8833,
+      "f1": 0.8983,
+      "accuracy": 0.9368
+    },
+    {
+      "threshold": 0.85,
+      "precision": 0.9286,
+      "recall": 0.8667,
+      "f1": 0.8966,
+      "accuracy": 0.9368
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.9231,
+      "recall": 0.8,
+      "f1": 0.8571,
+      "accuracy": 0.9158
+    }
+  ],
+  "model_comparison": {
+    "Logistic Regression": {
+      "best_params": {
+        "C": 0.1
+      },
+      "cv_roc_auc_mean": 0.9244,
+      "cv_roc_auc_std": 0.0212,
+      "validation_at_0.5": {
+        "threshold": 0.5,
+        "accuracy": 0.8368,
+        "balanced_accuracy": 0.7955,
+        "precision": 0.7736,
+        "recall": 0.6833,
+        "f1": 0.7257,
+        "roc_auc": 0.9228,
+        "pr_auc": 0.829,
+        "brier": 0.1097,
+        "confusion_matrix": {
+          "tn": 118,
+          "fp": 12,
+          "fn": 19,
+          "tp": 41
+        },
+        "n": 190
+      },
+      "validation_at_best_f1_threshold": {
+        "threshold": 0.37,
+        "accuracy": 0.8579,
+        "balanced_accuracy": 0.8737,
+        "precision": 0.7143,
+        "recall": 0.9167,
+        "f1": 0.8029,
+        "roc_auc": 0.9228,
+        "pr_auc": 0.829,
+        "brier": 0.1097,
+        "confusion_matrix": {
+          "tn": 108,
+          "fp": 22,
+          "fn": 5,
+          "tp": 55
+        },
+        "n": 190
+      },
+      "validation_ece": 0.08
+    },
+    "Decision Tree": {
+      "best_params": {
+        "max_depth": 6,
+        "min_samples_leaf": 5
+      },
+      "cv_roc_auc_mean": 0.9842,
+      "cv_roc_auc_std": 0.0055,
+      "validation_at_0.5": {
+        "threshold": 0.5,
+        "accuracy": 0.9474,
+        "balanced_accuracy": 0.9526,
+        "precision": 0.8788,
+        "recall": 0.9667,
+        "f1": 0.9206,
+        "roc_auc": 0.9651,
+        "pr_auc": 0.8682,
+        "brier": 0.0447,
+        "confusion_matrix": {
+          "tn": 122,
+          "fp": 8,
+          "fn": 2,
+          "tp": 58
+        },
+        "n": 190
+      },
+      "validation_at_best_f1_threshold": {
+        "threshold": 0.21,
+        "accuracy": 0.9579,
+        "balanced_accuracy": 0.9692,
+        "precision": 0.8824,
+        "recall": 1.0,
+        "f1": 0.9375,
+        "roc_auc": 0.9651,
+        "pr_auc": 0.8682,
+        "brier": 0.0447,
+        "confusion_matrix": {
+          "tn": 122,
+          "fp": 8,
+          "fn": 0,
+          "tp": 60
+        },
+        "n": 190
+      },
+      "validation_ece": 0.0448
+    },
+    "Random Forest": {
+      "best_params": {
+        "max_depth": null,
+        "min_samples_leaf": 5
+      },
+      "cv_roc_auc_mean": 0.9874,
+      "cv_roc_auc_std": 0.0048,
+      "validation_at_0.5": {
+        "threshold": 0.5,
+        "accuracy": 0.9526,
+        "balanced_accuracy": 0.9474,
+        "precision": 0.918,
+        "recall": 0.9333,
+        "f1": 0.9256,
+        "roc_auc": 0.9738,
+        "pr_auc": 0.8836,
+        "brier": 0.0657,
+        "confusion_matrix": {
+          "tn": 125,
+          "fp": 5,
+          "fn": 4,
+          "tp": 56
+        },
+        "n": 190
+      },
+      "validation_at_best_f1_threshold": {
+        "threshold": 0.43,
+        "accuracy": 0.9737,
+        "balanced_accuracy": 0.9808,
+        "precision": 0.9231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "roc_auc": 0.9738,
+        "pr_auc": 0.8836,
+        "brier": 0.0657,
+        "confusion_matrix": {
+          "tn": 125,
+          "fp": 5,
+          "fn": 0,
+          "tp": 60
+        },
+        "n": 190
+      },
+      "validation_ece": 0.1619
+    },
+    "XGBoost": {
+      "best_params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "subsample": 0.8
+      },
+      "cv_roc_auc_mean": 0.9904,
+      "cv_roc_auc_std": 0.0047,
+      "validation_at_0.5": {
+        "threshold": 0.5,
+        "accuracy": 0.9737,
+        "balanced_accuracy": 0.9808,
+        "precision": 0.9231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "roc_auc": 0.9777,
+        "pr_auc": 0.9185,
+        "brier": 0.0323,
+        "confusion_matrix": {
+          "tn": 125,
+          "fp": 5,
+          "fn": 0,
+          "tp": 60
+        },
+        "n": 190
+      },
+      "validation_at_best_f1_threshold": {
+        "threshold": 0.44,
+        "accuracy": 0.9737,
+        "balanced_accuracy": 0.9808,
+        "precision": 0.9231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "roc_auc": 0.9777,
+        "pr_auc": 0.9185,
+        "brier": 0.0323,
+        "confusion_matrix": {
+          "tn": 125,
+          "fp": 5,
+          "fn": 0,
+          "tp": 60
+        },
+        "n": 190
+      },
+      "validation_ece": 0.0406
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "scikit_learn": "1.10.0",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  }
+}
