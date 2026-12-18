@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}API reference{% endblock %}{% block crumb %}System{% endblock %}{% block heading %}API reference{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="cw-card">
+      <div class="cw-card-header"><div><h2>REST endpoints</h2><div class="sub">Django REST Framework · JSON · session or token authentication</div></div>
+        <a class="btn btn-sm btn-primary ms-auto" href="{% url 'api-docs-swagger' %}" target="_blank" rel="noopener">Interactive docs (Swagger) <i class="bi bi-box-arrow-up-right"></i></a></div>
+      <div class="table-responsive">
+        <table class="table cw-table mb-0"><thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead><tbody>
+          {% for m, p, d in endpoints %}<tr style="cursor:default"><td><span class="badge {% if m == 'GET' %}text-bg-primary{% else %}text-bg-success{% endif %}">{{ m }}</span></td><td><code>{{ p }}</code></td><td class="small">{{ d }}</td></tr>{% endfor %}
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="cw-card"><div class="cw-card-body small">
+      <h3 class="h6 fw-semibold">Authentication</h3>
+      <p>The web app uses the session cookie with CSRF protection. Other clients can exchange credentials for a token:</p>
+      <pre class="bg-light p-2 rounded small mb-3">POST /api/auth/token/
+{"email": "...", "password": "..."}
+→ {"token": "..."}
+
+Authorization: Token &lt;token&gt;</pre>
+      <h3 class="h6 fw-semibold">Errors</h3>
+      <pre class="bg-light p-2 rounded small mb-3">{"error": {"code": "...", "message": "...", "details": {...}}}</pre>
+      <p class="mb-0">OpenAPI schema: <a href="{% url 'api-schema' %}">/api/schema/</a></p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

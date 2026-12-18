@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Dashboard{% endblock %}{% block crumb %}Overview{% endblock %}{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <div class="fw-semibold fs-5" style="letter-spacing:-.01em">Welcome back, {{ user.full_name|default:user.email }}</div>
+    <div class="text-muted small">Live figures from the application database · <span id="generated">loading…</span></div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'review-queue' %}" class="btn btn-light border"><i class="bi bi-person-check me-1"></i>Review queue</a>
+    <a href="{% url 'application-new' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New application</a>
+  </div>
+</div>
+<div id="dash-error"></div>
+<div class="row g-3 mb-3" id="kpis">
+  {% for k in "12345"|make_list %}<div class="col-6 col-xl"><div class="cw-card cw-kpi"><div class="w-100"><div class="cw-skeleton mb-2" style="height:12px;width:60%"></div><div class="cw-skeleton" style="height:28px;width:40%"></div></div></div></div>{% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-4">
+    <div class="cw-card h-100"><div class="cw-card-header"><div><h2>Application status</h2><div class="sub">Workflow stage of every application</div></div></div>
+      <div class="cw-card-body"><div class="chart-box sm"><canvas id="chart-status" aria-label="Application status chart"></canvas></div></div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="cw-card h-100"><div class="cw-card-header"><div><h2>Model recommendations</h2><div class="sub">Latest recommendation per application</div></div></div>
+      <div class="cw-card-body"><div class="chart-box sm"><canvas id="chart-rec" aria-label="Model recommendation chart"></canvas></div></div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="cw-card h-100"><div class="cw-card-header"><div><h2>Human review outcomes</h2><div class="sub">Agreement between officers and the model</div></div></div>
+      <div class="cw-card-body" id="review-stats"></div></div>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-7">
+    <div class="cw-card h-100"><div class="cw-card-header"><div><h2>Applications by loan purpose</h2><div class="sub">Count, split by latest model recommendation</div></div></div>
+      <div class="cw-card-body"><div class="chart-box"><canvas id="chart-purpose"></canvas></div></div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="cw-card h-100"><div class="cw-card-header"><div><h2>Model score distribution</h2><div class="sub">Latest score per application</div></div></div>
+      <div class="cw-card-body"><div class="chart-box"><canvas id="chart-score"></canvas></div></div></div>
+  </div>
+</div>
+<div class="cw-card">
+  <div class="cw-card-header"><div><h2>Recent applications</h2><div class="sub">Most recently submitted</div></div><a class="ms-auto small fw-semibold text-decoration-none" href="{% url 'application-list' %}">View all <i class="bi bi-arrow-right"></i></a></div>
+  <div class="table-responsive" id="recent"></div>
+</div>
+{% endblock %}
+{% block vendor_scripts %}<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

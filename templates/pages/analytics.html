@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Analytics{% endblock %}{% block crumb %}Overview{% endblock %}{% block heading %}Analytics{% endblock %}
+{% block content %}
+<ul class="nav nav-pills mb-3 gap-1" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-apps" type="button">Applications</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-model" type="button">Model performance</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-explain" type="button">Feature importance</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-fair" type="button">Fairness</button></li>
+</ul>
+<div id="an-error"></div>
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="tab-apps">
+    <div class="cw-notice mb-3"><i class="bi bi-database"></i><div>Live statistics from applications stored in the database. They describe submissions to this system, not the training dataset.</div></div>
+    <div class="row g-3">
+      <div class="col-lg-6"><div class="cw-card h-100"><div class="cw-card-header"><div><h2>Recommendation vs final decision</h2><div class="sub">Applications with a recorded human decision</div></div></div><div class="cw-card-body"><div class="chart-box"><canvas id="c-agree"></canvas></div></div></div></div>
+      <div class="col-lg-6"><div class="cw-card h-100"><div class="cw-card-header"><div><h2>Model approval rate by credit score band</h2><div class="sub">Share of scored applications recommended for approval</div></div></div><div class="cw-card-body"><div class="chart-box"><canvas id="c-credit"></canvas></div></div></div></div>
+      <div class="col-lg-6"><div class="cw-card h-100"><div class="cw-card-header"><div><h2>By property area</h2></div></div><div class="cw-card-body"><div class="chart-box sm"><canvas id="c-area"></canvas></div></div></div></div>
+      <div class="col-lg-6"><div class="cw-card h-100"><div class="cw-card-header"><div><h2>By employment status</h2></div></div><div class="cw-card-body"><div class="chart-box sm"><canvas id="c-emp"></canvas></div></div></div></div>
+      <div class="col-12"><div class="cw-card"><div class="cw-card-header"><div><h2>Submissions per day</h2><div class="sub">Last 30 days, from real submission timestamps</div></div></div><div class="cw-card-body"><div class="chart-box sm"><canvas id="c-days"></canvas></div></div></div></div>
+    </div>
+  </div>
+  <div class="tab-pane fade" id="tab-model">
+    <div class="cw-notice mb-3"><i class="bi bi-info-circle"></i><div id="target-def"></div></div>
+    <div class="row g-3 mb-3" id="metric-kpis"></div>
+    <div class="row g-3">
+      <div class="col-lg-7"><div class="cw-card h-100"><div class="cw-card-header"><div><h2>Model comparison</h2><div class="sub">Validation set · selection by ROC-AUC and PR-AUC</div></div></div><div class="table-responsive" id="comparison"></div></div></div>
+      <div class="col-lg-5"><div class="cw-card h-100"><div class="cw-card-header"><div><h2>Test-set confusion matrix</h2><div class="sub" id="cm-sub"></div></div></div><div class="cw-card-body" id="cm"></div></div></div>
+      <div class="col-lg-7"><div class="cw-card h-100"><div class="cw-card-header"><div><h2>Threshold trade-off</h2><div class="sub">Validation set</div></div></div><div class="cw-card-body"><div class="chart-box"><canvas id="c-threshold"></canvas></div></div></div></div>
+      <div class="col-lg-5"><div class="cw-card h-100"><div class="cw-card-header"><div><h2>Calibration</h2><div class="sub">Can the score be read as a probability?</div></div></div><div class="cw-card-body" id="calib"></div></div></div>
+    </div>
+  </div>
+  <div class="tab-pane fade" id="tab-explain">
+    <div class="row g-3">
+      <div class="col-lg-8"><div class="cw-card"><div class="cw-card-header"><div><h2>Global feature importance</h2><div class="sub">Mean |SHAP value| on the held-out test set</div></div></div><div class="cw-card-body"><div class="chart-box" style="height:520px"><canvas id="c-imp"></canvas></div></div></div></div>
+      <div class="col-lg-4"><div class="cw-card"><div class="cw-card-body">
+        <h3 class="h6 fw-semibold">How to read this</h3>
+        <p class="small text-muted">Longer bars mean the model's score moves more with that input on average. Engineered ratios (combined income, loan-to-income, collateral coverage, savings-to-loan, instalment) are computed from the form fields.</p>
+        <div class="cw-notice warn"><i class="bi bi-exclamation-triangle"></i><div id="ex-disclaimer"></div></div>
+        <p class="small text-muted mt-3 mb-0">Gender and marital status are not model inputs, so they do not appear here. That does not by itself make the model fair; see the Fairness tab.</p>
+      </div></div></div>
+    </div>
+  </div>
+  <div class="tab-pane fade" id="tab-fair">
+    <div class="cw-notice warn mb-3"><i class="bi bi-exclamation-triangle"></i><div><strong>This is an audit, not a certificate.</strong> The model learns from historical approval labels, which may contain bias. Small differences below can be noise; groups under 30 records are flagged. Nothing here shows that the model is unbiased.</div></div>
+    <div class="row g-3">
+      <div class="col-lg-7"><div class="cw-card h-100"><div class="cw-card-header"><div><h2>Offline group metrics</h2><div class="sub" id="fair-method"></div></div>
+        <select class="form-select form-select-sm ms-auto" id="fair-attr" style="max-width:200px" aria-label="Attribute"></select></div>
+        <div class="cw-card-body"><div class="chart-box sm mb-3"><canvas id="c-fair"></canvas></div><div class="table-responsive" id="fair-table"></div></div></div></div>
+      <div class="col-lg-5">
+        <div class="cw-card mb-3"><div class="cw-card-header"><h2>Summary by attribute</h2></div><div class="table-responsive" id="fair-summary"></div></div>
+        <div class="cw-card mb-3"><div class="cw-card-body" id="fair-extra"></div></div>
+        <div class="cw-card"><div class="cw-card-header"><div><h2>Live: model approval rate by group</h2><div class="sub">Applications in this database</div></div></div><div class="table-responsive" id="fair-live"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block vendor_scripts %}<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/analytics.js' %}"></script>{% endblock %}

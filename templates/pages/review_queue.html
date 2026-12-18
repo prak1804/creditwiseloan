@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Review queue{% endblock %}{% block crumb %}Lending{% endblock %}{% block heading %}Loan officer review queue{% endblock %}
+{% block content %}
+<div class="cw-notice mb-3"><i class="bi bi-person-check"></i><div>Applications with a model recommendation that still need a final human decision, oldest first. Open one to inspect the applicant, read the explanation and record your decision.</div></div>
+<div class="row g-3 mb-3" id="queue-kpis"></div>
+<div class="cw-card mb-3">
+  <div class="cw-card-header"><div><h2>Pending review</h2><div class="sub" id="pending-count">loading…</div></div></div>
+  <div class="table-responsive" id="queue"></div>
+</div>
+<div class="cw-card">
+  <div class="cw-card-header"><div><h2>Awaiting model score</h2><div class="sub">Submitted without a recommendation yet</div></div></div>
+  <div class="table-responsive" id="unscored"></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/review_queue.js' %}"></script>{% endblock %}

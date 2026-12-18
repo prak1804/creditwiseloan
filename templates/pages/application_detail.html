@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ app.reference }}{% endblock %}{% block crumb %}Applications / {{ app.reference }}{% endblock %}{% block heading %}{{ app.applicant_name }}{% endblock %}
+{% block content %}
+<div id="detail-root" data-id="{{ app.id }}" data-role="{{ user.role }}">
+  <div class="cw-card cw-card-body"><div class="cw-skeleton mb-3" style="height:40px"></div><div class="cw-skeleton" style="height:300px"></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/explain.js' %}"></script><script src="{% static 'js/application_detail.js' %}"></script>{% endblock %}

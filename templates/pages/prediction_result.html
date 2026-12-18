@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Model recommendation · {{ app.reference }}{% endblock %}{% block crumb %}Applications / {{ app.reference }}{% endblock %}{% block heading %}Model recommendation{% endblock %}
+{% block content %}
+<div id="result-root" data-id="{{ app.id }}">
+  <div class="cw-card cw-card-body"><div class="cw-skeleton mb-3" style="height:120px"></div><div class="cw-skeleton" style="height:240px"></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/explain.js' %}"></script><script src="{% static 'js/prediction_result.js' %}"></script>{% endblock %}

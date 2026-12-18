@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Applications{% endblock %}{% block crumb %}Lending{% endblock %}{% block heading %}Applications{% endblock %}
+{% block content %}
+<div class="cw-card">
+  <div class="cw-card-header flex-wrap gap-2">
+    <form class="d-flex flex-wrap gap-2 w-100 align-items-center" id="filters" role="search">
+      <div class="input-group" style="max-width:300px">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control border-start-0" name="search" placeholder="Search name, email or reference" aria-label="Search">
+      </div>
+      <select class="form-select" name="status" style="max-width:180px" aria-label="Status">
+        <option value="">All statuses</option>
+        {% for v, l in statuses %}<option value="{{ v }}" {% if initial_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        <option value="APPROVED,REJECTED" {% if initial_status == 'APPROVED,REJECTED' %}selected{% endif %}>Decided</option>
+      </select>
+      <select class="form-select" name="recommendation" style="max-width:190px" aria-label="Model recommendation">
+        <option value="">Any recommendation</option><option value="APPROVE">Model: approve</option><option value="REJECT">Model: reject</option>
+      </select>
+      <select class="form-select" name="loan_purpose" style="max-width:160px" aria-label="Purpose">
+        <option value="">All purposes</option>{% for v, l in purposes %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+      </select>
+      <select class="form-select" name="property_area" style="max-width:160px" aria-label="Area">
+        <option value="">All areas</option>{% for v, l in areas %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+      </select>
+      <select class="form-select" name="ordering" style="max-width:180px" aria-label="Sort">
+        <option value="-submitted_at">Newest first</option><option value="submitted_at">Oldest first</option>
+        <option value="-loan_amount">Largest amount</option><option value="loan_amount">Smallest amount</option>
+        <option value="-credit_score">Highest credit score</option><option value="applicant_name">Name A–Z</option>
+      </select>
+      <button type="button" class="btn btn-link text-decoration-none ms-auto" id="reset">Reset</button>
+      <a href="{% url 'application-new' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New</a>
+    </form>
+  </div>
+  <div class="table-responsive" id="table" aria-live="polite"></div>
+  <div class="d-flex align-items-center justify-content-between px-3 py-2 border-top" id="pager"></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/applications.js' %}"></script>{% endblock %}

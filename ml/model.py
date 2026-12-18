@@ -143,6 +143,8 @@ def _fmt(feature: str, record: dict):
             return f"{v:.2f}"
         if feature in ("Total_Income", "Est_Monthly_Installment"):
             return f"{v:,.0f}"
+        if isinstance(v, (int, np.integer)) and not isinstance(v, bool):
+            return f"{int(v):,}"
         if isinstance(v, (float, np.floating)) and float(v).is_integer():
             return f"{int(v):,}"
         if isinstance(v, (int, float, np.integer, np.floating)):

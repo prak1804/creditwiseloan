@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}New application{% endblock %}{% block crumb %}Lending / Applications{% endblock %}{% block heading %}New loan application{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-8">
+    <form class="cw-card" id="app-form" novalidate>
+      <div id="form-error" class="px-4 pt-3"></div>
+      <section class="cw-form-section">
+        <div class="cw-step"><span class="cw-step-num">1</span><div><h3>Applicant</h3><p>Personal details of the primary applicant</p></div></div>
+        <div class="row g-3">
+          {% include "partials/field.html" with name="applicant_name" label="Full name" type="text" col="col-md-6" placeholder="e.g. Priya Sharma" inputmode="text" invalid="Enter the applicant's full name." %}
+          {% include "partials/field.html" with name="applicant_email" label="Email" type="email" col="col-md-6" required="no" placeholder="optional" inputmode="email" invalid="Enter a valid email address." %}
+          {% include "partials/field.html" with name="age" label="Age" min="18" max="75" suffix="years" invalid="Age must be between 18 and 75." %}
+          {% include "partials/field.html" with name="dependents" label="Dependents" min="0" max="10" invalid="0–10 dependents." %}
+          {% include "partials/select.html" with name="education_level" label="Education" choices=choices.education %}
+          {% include "partials/select.html" with name="gender" label="Gender" choices=choices.gender col="col-md-6" help="Recorded for fairness monitoring only. Not used by the model." %}
+          {% include "partials/select.html" with name="marital_status" label="Marital status" choices=choices.marital col="col-md-6" help="Recorded for fairness monitoring only. Not used by the model." %}
+        </div>
+      </section>
+      <section class="cw-form-section">
+        <div class="cw-step"><span class="cw-step-num">2</span><div><h3>Employment &amp; income</h3><p>Monthly figures in rupees</p></div></div>
+        <div class="row g-3">
+          {% include "partials/select.html" with name="employment_status" label="Employment status" choices=choices.employment %}
+          {% include "partials/select.html" with name="employer_category" label="Employer category" choices=choices.employer %}
+          {% include "partials/select.html" with name="property_area" label="Property area" choices=choices.area %}
+          {% include "partials/field.html" with name="applicant_income" label="Applicant income" min="0" max="1000000" prefix="₹" suffix="/mo" col="col-md-6" invalid="Enter a monthly income of 0 or more." %}
+          {% include "partials/field.html" with name="coapplicant_income" label="Co-applicant income" min="0" max="1000000" prefix="₹" suffix="/mo" col="col-md-6" help="Enter 0 if there is no co-applicant." invalid="Enter 0 or more." %}
+        </div>
+      </section>
+      <section class="cw-form-section">
+        <div class="cw-step"><span class="cw-step-num">3</span><div><h3>Credit profile</h3><p>Bureau score, obligations and assets</p></div></div>
+        <div class="row g-3">
+          {% include "partials/field.html" with name="credit_score" label="Credit score" min="300" max="900" help="Bureau score, 300–900" invalid="Score must be between 300 and 900." %}
+          {% include "partials/field.html" with name="existing_loans" label="Existing loans" min="0" max="20" help="Number currently running" invalid="0–20 loans." %}
+          {% include "partials/field.html" with name="dti_ratio" label="Debt-to-income ratio" min="0" max="1" step="0.01" help="e.g. 0.35 = 35% of income" invalid="Enter a ratio between 0 and 1." %}
+          {% include "partials/field.html" with name="savings" label="Savings" min="0" prefix="₹" col="col-md-6" invalid="Enter 0 or more." %}
+          {% include "partials/field.html" with name="collateral_value" label="Collateral value" min="0" prefix="₹" col="col-md-6" invalid="Enter 0 or more." %}
+        </div>
+      </section>
+      <section class="cw-form-section">
+        <div class="cw-step"><span class="cw-step-num">4</span><div><h3>Loan request</h3><p>What the applicant is asking for</p></div></div>
+        <div class="row g-3">
+          {% include "partials/field.html" with name="loan_amount" label="Loan amount" min="1" prefix="₹" invalid="Enter an amount greater than 0." %}
+          <div class="col-md-4">
+            <label class="form-label" for="f-loan_term">Loan term <span class="text-danger">*</span></label>
+            <select class="form-select" id="f-loan_term" name="loan_term" required><option value="" selected disabled>Select…</option>{% for t in loan_terms %}<option value="{{ t }}">{{ t }} months</option>{% endfor %}</select>
+            <div class="invalid-feedback" data-for="loan_term">Please choose a term.</div>
+          </div>
+          {% include "partials/select.html" with name="loan_purpose" label="Purpose" choices=choices.purpose %}
+        </div>
+      </section>
+      <div class="d-flex flex-wrap gap-2 align-items-center px-4 py-3 border-top bg-light" style="border-radius:0 0 var(--cw-radius) var(--cw-radius)">
+        <div class="form-check me-auto">
+          <input class="form-check-input" type="checkbox" id="run-model" checked>
+          <label class="form-check-label small" for="run-model">Run the model immediately after saving</label>
+        </div>
+        <button type="button" class="btn btn-light border" id="fill-example" title="Fill with a sample profile for demonstration">Fill sample</button>
+        <button type="submit" class="btn btn-primary px-4" id="submit-btn"><i class="bi bi-send me-1"></i>Submit application</button>
+      </div>
+    </form>
+  </div>
+  <div class="col-xl-4">
+    <div class="cw-card mb-3" style="position:sticky;top:90px">
+      <div class="cw-card-header"><div><h2>Affordability snapshot</h2><div class="sub">Calculated as you type</div></div></div>
+      <div class="cw-card-body">
+        <dl class="cw-kv" style="grid-template-columns:1fr 1fr">
+          <div><dt>Combined income</dt><dd id="s-income">—</dd></div>
+          <div><dt>Loan ÷ annual income</dt><dd id="s-lti">—</dd></div>
+          <div><dt>Collateral coverage</dt><dd id="s-cov">—</dd></div>
+          <div><dt>Est. instalment*</dt><dd id="s-emi">—</dd></div>
+        </dl>
+        <div class="form-text mt-2">*Loan ÷ term, without interest (the dataset has no interest rate). These ratios are the engineered features the model also uses.</div>
+        <hr>
+        <div class="cw-notice"><i class="bi bi-info-circle"></i><div>The model returns a <strong>recommendation</strong> learned from historical approval decisions. It does not assess repayment risk. A loan officer records the final decision.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/application_form.js' %}"></script>{% endblock %}

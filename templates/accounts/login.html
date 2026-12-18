@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="cw-auth">
+  <section class="cw-auth-hero">
+    <div class="orb" style="width:380px;height:380px;right:-120px;top:-120px;background:radial-gradient(circle,#2f7bff55,transparent 70%)"></div>
+    <div class="orb" style="width:300px;height:300px;left:-80px;bottom:-100px;background:radial-gradient(circle,#18c29c40,transparent 70%)"></div>
+    <div class="d-flex align-items-center gap-2 position-relative">
+      <span class="cw-brand-mark"><i class="bi bi-shield-check"></i></span>
+      <span class="fw-bold text-white fs-5">CreditWise</span>
+    </div>
+    <div class="position-relative" style="max-width:32rem">
+      <h1 class="mb-3">Faster, consistent and transparent loan reviews.</h1>
+      <p class="lead mb-4">Machine-learning recommendations with clear explanations, so loan officers can focus on the judgement calls.</p>
+      <div class="cw-auth-feature"><i class="bi bi-cpu"></i><div><strong class="text-white d-block">Model recommendations</strong>Scores from a pipeline trained on historical approval decisions.</div></div>
+      <div class="cw-auth-feature"><i class="bi bi-bar-chart-steps"></i><div><strong class="text-white d-block">Explainable by design</strong>SHAP contributions show what moved each score.</div></div>
+      <div class="cw-auth-feature"><i class="bi bi-person-check"></i><div><strong class="text-white d-block">Human in the loop</strong>Every final decision is made and recorded by a loan officer.</div></div>
+    </div>
+    <div class="small position-relative" style="color:#7f91ae">Portfolio prototype · recommendations are decision support, not lending decisions.</div>
+  </section>
+  <section class="cw-auth-panel">
+    <div class="cw-auth-card">
+      <h2 class="fw-bold mb-1" style="letter-spacing:-.02em">Sign in</h2>
+      <p class="text-muted mb-4">Use your CreditWise staff account.</p>
+      {% if form.non_field_errors %}<div class="alert alert-danger py-2 small" role="alert"><i class="bi bi-exclamation-circle me-1"></i>{{ form.non_field_errors.0 }}</div>{% endif %}
+      <form method="post" novalidate id="login-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label class="form-label" for="id_email">Work email</label>
+          <input type="email" name="email" id="id_email" class="form-control{% if form.email.errors %} is-invalid{% endif %}" value="{{ form.email.value|default:'' }}" autocomplete="email" required autofocus placeholder="you@bank.com">
+          <div class="invalid-feedback">{% if form.email.errors %}{{ form.email.errors.0 }}{% else %}Enter a valid email address.{% endif %}</div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="id_password">Password</label>
+          <input type="password" name="password" id="id_password" class="form-control{% if form.password.errors %} is-invalid{% endif %}" autocomplete="current-password" required placeholder="••••••••••">
+          <div class="invalid-feedback">{% if form.password.errors %}{{ form.password.errors.0 }}{% else %}Enter your password.{% endif %}</div>
+        </div>
+        <button class="btn btn-primary w-100 py-2" type="submit" id="login-btn"><i class="bi bi-lock me-1"></i> Sign in securely</button>
+      </form>
+      <p class="text-muted small mt-4 mb-0"><i class="bi bi-info-circle me-1"></i>Accounts are created by an administrator. Repeated failed attempts are temporarily blocked.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('login-form').addEventListener('submit', function (e) {
+  const email = this.email, pw = this.password; let ok = true;
+  [email, pw].forEach(i => i.classList.remove('is-invalid'));
+  if (!email.value || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value)) { email.classList.add('is-invalid'); ok = false; }
+  if (!pw.value) { pw.classList.add('is-invalid'); ok = false; }
+  if (!ok) { e.preventDefault(); return; }
+  CW.ui.busy(document.getElementById('login-btn'), true, 'Signing in…');
+});
+</script>
+{% endblock %}
