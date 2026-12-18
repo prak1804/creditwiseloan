@@ -1,0 +1,603 @@
+{
+  "model_version": "1.0.0",
+  "threshold": 0.44,
+  "min_group_size_for_conclusions": 30,
+  "method": "Out-of-fold predictions (5-fold stratified CV) on all labelled rows with the selected model configuration",
+  "overall": {
+    "n": 950,
+    "actual_approval_rate": 0.3137,
+    "predicted_approval_rate": 0.3379,
+    "oof_roc_auc": 0.9878
+  },
+  "by_group_oof": {
+    "Gender": {
+      "groups": {
+        "Female": {
+          "n": 365,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3425,
+          "predicted_approval_rate": 0.3644,
+          "tpr": 1.0,
+          "fpr": 0.0333,
+          "precision": 0.9398,
+          "accuracy": 0.9781
+        },
+        "Male": {
+          "n": 538,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2881,
+          "predicted_approval_rate": 0.316,
+          "tpr": 0.9613,
+          "fpr": 0.0548,
+          "precision": 0.8765,
+          "accuracy": 0.9498
+        },
+        "Missing": {
+          "n": 47,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.383,
+          "predicted_approval_rate": 0.383,
+          "tpr": 0.9444,
+          "fpr": 0.0345,
+          "precision": 0.9444,
+          "accuracy": 0.9574
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.0484,
+        "disparate_impact_ratio": 0.8672,
+        "equal_opportunity_difference": 0.0387,
+        "fpr_difference": 0.0215
+      }
+    },
+    "Marital_Status": {
+      "groups": {
+        "Married": {
+          "n": 567,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2998,
+          "predicted_approval_rate": 0.3157,
+          "tpr": 0.9706,
+          "fpr": 0.0353,
+          "precision": 0.9218,
+          "accuracy": 0.9665
+        },
+        "Missing": {
+          "n": 48,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3125,
+          "predicted_approval_rate": 0.3333,
+          "tpr": 1.0,
+          "fpr": 0.0303,
+          "precision": 0.9375,
+          "accuracy": 0.9792
+        },
+        "Single": {
+          "n": 335,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3373,
+          "predicted_approval_rate": 0.3761,
+          "tpr": 0.9823,
+          "fpr": 0.0676,
+          "precision": 0.881,
+          "accuracy": 0.9493
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.0604,
+        "disparate_impact_ratio": 0.8394,
+        "equal_opportunity_difference": 0.0117,
+        "fpr_difference": 0.0323
+      }
+    },
+    "Age_Band": {
+      "groups": {
+        "30-44": {
+          "n": 353,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3711,
+          "predicted_approval_rate": 0.3994,
+          "tpr": 0.9924,
+          "fpr": 0.0495,
+          "precision": 0.922,
+          "accuracy": 0.966
+        },
+        "45+": {
+          "n": 351,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2849,
+          "predicted_approval_rate": 0.3191,
+          "tpr": 0.96,
+          "fpr": 0.0637,
+          "precision": 0.8571,
+          "accuracy": 0.943
+        },
+        "<30": {
+          "n": 198,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2727,
+          "predicted_approval_rate": 0.2778,
+          "tpr": 0.963,
+          "fpr": 0.0208,
+          "precision": 0.9455,
+          "accuracy": 0.9747
+        },
+        "Missing": {
+          "n": 48,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2708,
+          "predicted_approval_rate": 0.2708,
+          "tpr": 1.0,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.1216,
+        "disparate_impact_ratio": 0.6955,
+        "equal_opportunity_difference": 0.0324,
+        "fpr_difference": 0.0429
+      }
+    },
+    "Property_Area": {
+      "groups": {
+        "Missing": {
+          "n": 49,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3878,
+          "predicted_approval_rate": 0.4286,
+          "tpr": 1.0,
+          "fpr": 0.0667,
+          "precision": 0.9048,
+          "accuracy": 0.9592
+        },
+        "Rural": {
+          "n": 278,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3022,
+          "predicted_approval_rate": 0.3489,
+          "tpr": 0.9881,
+          "fpr": 0.0722,
+          "precision": 0.8557,
+          "accuracy": 0.946
+        },
+        "Semiurban": {
+          "n": 180,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3,
+          "predicted_approval_rate": 0.3222,
+          "tpr": 0.963,
+          "fpr": 0.0476,
+          "precision": 0.8966,
+          "accuracy": 0.9556
+        },
+        "Urban": {
+          "n": 443,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3183,
+          "predicted_approval_rate": 0.3273,
+          "tpr": 0.9716,
+          "fpr": 0.0265,
+          "precision": 0.9448,
+          "accuracy": 0.9729
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.0267,
+        "disparate_impact_ratio": 0.9235,
+        "equal_opportunity_difference": 0.0251,
+        "fpr_difference": 0.0457
+      }
+    },
+    "Education_Level": {
+      "groups": {
+        "Graduate": {
+          "n": 638,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3276,
+          "predicted_approval_rate": 0.3433,
+          "tpr": 0.9713,
+          "fpr": 0.0373,
+          "precision": 0.9269,
+          "accuracy": 0.9655
+        },
+        "Missing": {
+          "n": 47,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3617,
+          "predicted_approval_rate": 0.383,
+          "tpr": 0.9412,
+          "fpr": 0.0667,
+          "precision": 0.8889,
+          "accuracy": 0.9362
+        },
+        "Not Graduate": {
+          "n": 265,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2717,
+          "predicted_approval_rate": 0.317,
+          "tpr": 1.0,
+          "fpr": 0.0622,
+          "precision": 0.8571,
+          "accuracy": 0.9547
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.0263,
+        "disparate_impact_ratio": 0.9234,
+        "equal_opportunity_difference": 0.0287,
+        "fpr_difference": 0.0249
+      }
+    },
+    "Employment_Status": {
+      "groups": {
+        "Contract": {
+          "n": 199,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.397,
+          "predicted_approval_rate": 0.407,
+          "tpr": 0.9747,
+          "fpr": 0.0333,
+          "precision": 0.9506,
+          "accuracy": 0.9698
+        },
+        "Missing": {
+          "n": 44,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2955,
+          "predicted_approval_rate": 0.3636,
+          "tpr": 1.0,
+          "fpr": 0.0968,
+          "precision": 0.8125,
+          "accuracy": 0.9318
+        },
+        "Salaried": {
+          "n": 448,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2924,
+          "predicted_approval_rate": 0.3192,
+          "tpr": 0.9695,
+          "fpr": 0.0505,
+          "precision": 0.8881,
+          "accuracy": 0.9554
+        },
+        "Self-employed": {
+          "n": 173,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3121,
+          "predicted_approval_rate": 0.3353,
+          "tpr": 0.9815,
+          "fpr": 0.042,
+          "precision": 0.9138,
+          "accuracy": 0.9653
+        },
+        "Unemployed": {
+          "n": 86,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2442,
+          "predicted_approval_rate": 0.2674,
+          "tpr": 1.0,
+          "fpr": 0.0308,
+          "precision": 0.913,
+          "accuracy": 0.9767
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.1396,
+        "disparate_impact_ratio": 0.657,
+        "equal_opportunity_difference": 0.0305,
+        "fpr_difference": 0.0197
+      }
+    }
+  },
+  "by_group_test": {
+    "Gender": {
+      "groups": {
+        "Female": {
+          "n": 71,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3239,
+          "predicted_approval_rate": 0.3662,
+          "tpr": 1.0,
+          "fpr": 0.0625,
+          "precision": 0.8846,
+          "accuracy": 0.9577
+        },
+        "Male": {
+          "n": 110,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3091,
+          "predicted_approval_rate": 0.3273,
+          "tpr": 0.9412,
+          "fpr": 0.0526,
+          "precision": 0.8889,
+          "accuracy": 0.9455
+        },
+        "Missing": {
+          "n": 9,
+          "sufficient_sample": false,
+          "actual_approval_rate": 0.3333,
+          "predicted_approval_rate": 0.3333,
+          "tpr": 1.0,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.0389,
+        "disparate_impact_ratio": 0.8938,
+        "equal_opportunity_difference": 0.0588,
+        "fpr_difference": 0.0099
+      }
+    },
+    "Marital_Status": {
+      "groups": {
+        "Married": {
+          "n": 109,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2936,
+          "predicted_approval_rate": 0.3119,
+          "tpr": 0.9688,
+          "fpr": 0.039,
+          "precision": 0.9118,
+          "accuracy": 0.9633
+        },
+        "Missing": {
+          "n": 9,
+          "sufficient_sample": false,
+          "actual_approval_rate": 0.4444,
+          "predicted_approval_rate": 0.5556,
+          "tpr": 1.0,
+          "fpr": 0.2,
+          "precision": 0.8,
+          "accuracy": 0.8889
+        },
+        "Single": {
+          "n": 72,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3333,
+          "predicted_approval_rate": 0.3611,
+          "tpr": 0.9583,
+          "fpr": 0.0625,
+          "precision": 0.8846,
+          "accuracy": 0.9444
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.0492,
+        "disparate_impact_ratio": 0.8637,
+        "equal_opportunity_difference": 0.0105,
+        "fpr_difference": 0.0235
+      }
+    },
+    "Age_Band": {
+      "groups": {
+        "30-44": {
+          "n": 64,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.4375,
+          "predicted_approval_rate": 0.5156,
+          "tpr": 1.0,
+          "fpr": 0.1389,
+          "precision": 0.8485,
+          "accuracy": 0.9219
+        },
+        "45+": {
+          "n": 72,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3056,
+          "predicted_approval_rate": 0.3333,
+          "tpr": 1.0,
+          "fpr": 0.04,
+          "precision": 0.9167,
+          "accuracy": 0.9722
+        },
+        "<30": {
+          "n": 44,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.1591,
+          "predicted_approval_rate": 0.1136,
+          "tpr": 0.7143,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "accuracy": 0.9545
+        },
+        "Missing": {
+          "n": 10,
+          "sufficient_sample": false,
+          "actual_approval_rate": 0.3,
+          "predicted_approval_rate": 0.3,
+          "tpr": 1.0,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.402,
+        "disparate_impact_ratio": 0.2203,
+        "equal_opportunity_difference": 0.2857,
+        "fpr_difference": 0.1389
+      }
+    },
+    "Property_Area": {
+      "groups": {
+        "Missing": {
+          "n": 12,
+          "sufficient_sample": false,
+          "actual_approval_rate": 0.25,
+          "predicted_approval_rate": 0.25,
+          "tpr": 1.0,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "accuracy": 1.0
+        },
+        "Rural": {
+          "n": 55,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3091,
+          "predicted_approval_rate": 0.3273,
+          "tpr": 0.9412,
+          "fpr": 0.0526,
+          "precision": 0.8889,
+          "accuracy": 0.9455
+        },
+        "Semiurban": {
+          "n": 33,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2424,
+          "predicted_approval_rate": 0.3636,
+          "tpr": 1.0,
+          "fpr": 0.16,
+          "precision": 0.6667,
+          "accuracy": 0.8788
+        },
+        "Urban": {
+          "n": 90,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3556,
+          "predicted_approval_rate": 0.3556,
+          "tpr": 0.9688,
+          "fpr": 0.0172,
+          "precision": 0.9688,
+          "accuracy": 0.9778
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.0363,
+        "disparate_impact_ratio": 0.9002,
+        "equal_opportunity_difference": 0.0588,
+        "fpr_difference": 0.1428
+      }
+    },
+    "Education_Level": {
+      "groups": {
+        "Graduate": {
+          "n": 128,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3203,
+          "predicted_approval_rate": 0.3281,
+          "tpr": 0.9512,
+          "fpr": 0.0345,
+          "precision": 0.9286,
+          "accuracy": 0.9609
+        },
+        "Missing": {
+          "n": 11,
+          "sufficient_sample": false,
+          "actual_approval_rate": 0.1818,
+          "predicted_approval_rate": 0.1818,
+          "tpr": 1.0,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "accuracy": 1.0
+        },
+        "Not Graduate": {
+          "n": 51,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.3333,
+          "predicted_approval_rate": 0.4118,
+          "tpr": 1.0,
+          "fpr": 0.1176,
+          "precision": 0.8095,
+          "accuracy": 0.9216
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.0837,
+        "disparate_impact_ratio": 0.7967,
+        "equal_opportunity_difference": 0.0488,
+        "fpr_difference": 0.0831
+      }
+    },
+    "Employment_Status": {
+      "groups": {
+        "Contract": {
+          "n": 38,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.5,
+          "predicted_approval_rate": 0.5263,
+          "tpr": 0.9474,
+          "fpr": 0.1053,
+          "precision": 0.9,
+          "accuracy": 0.9211
+        },
+        "Missing": {
+          "n": 8,
+          "sufficient_sample": false,
+          "actual_approval_rate": 0.375,
+          "predicted_approval_rate": 0.5,
+          "tpr": 1.0,
+          "fpr": 0.2,
+          "precision": 0.75,
+          "accuracy": 0.875
+        },
+        "Salaried": {
+          "n": 90,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2667,
+          "predicted_approval_rate": 0.2778,
+          "tpr": 0.9583,
+          "fpr": 0.0303,
+          "precision": 0.92,
+          "accuracy": 0.9667
+        },
+        "Self-employed": {
+          "n": 36,
+          "sufficient_sample": true,
+          "actual_approval_rate": 0.2778,
+          "predicted_approval_rate": 0.3056,
+          "tpr": 1.0,
+          "fpr": 0.0385,
+          "precision": 0.9091,
+          "accuracy": 0.9722
+        },
+        "Unemployed": {
+          "n": 18,
+          "sufficient_sample": false,
+          "actual_approval_rate": 0.2222,
+          "predicted_approval_rate": 0.2778,
+          "tpr": 1.0,
+          "fpr": 0.0714,
+          "precision": 0.8,
+          "accuracy": 0.9444
+        }
+      },
+      "summary": {
+        "demographic_parity_difference": 0.2485,
+        "disparate_impact_ratio": 0.5278,
+        "equal_opportunity_difference": 0.0526,
+        "fpr_difference": 0.075
+      }
+    }
+  },
+  "ablation_with_sensitive_features": {
+    "Gender": {
+      "demographic_parity_difference": 0.053,
+      "disparate_impact_ratio": 0.8556,
+      "equal_opportunity_difference": 0.0387,
+      "fpr_difference": 0.0147
+    },
+    "Marital_Status": {
+      "demographic_parity_difference": 0.0574,
+      "disparate_impact_ratio": 0.8462,
+      "equal_opportunity_difference": 0.0117,
+      "fpr_difference": 0.0278
+    }
+  },
+  "proxy_check": {
+    "target": "Gender (Female vs Male)",
+    "features": "model inputs only",
+    "cv_roc_auc": 0.4843,
+    "interpretation": "ROC-AUC near 0.5 means the model inputs carry little linear information about Gender in this dataset; it does not rule out non-linear proxies or bias in the labels."
+  },
+  "notes": [
+    "Gender and Marital_Status are excluded from the model, but excluding them does not guarantee fair outcomes.",
+    "Differences in historical approval rates between groups are reproduced by any model that fits the labels well.",
+    "Groups with fewer than 30 rows are flagged; their metrics are too noisy for conclusions.",
+    "The dataset appears synthetic; these results describe this dataset, not any real lending population.",
+    "This analysis does not establish that the model is unbiased."
+  ]
+}
