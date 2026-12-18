@@ -59,7 +59,7 @@
     <tr><td>Test (raw)</td><td class="text-end">${c.test_raw.brier}</td><td class="text-end">${c.test_raw.ece}</td></tr>
     <tr><td>Test (Platt-scaled)</td><td class="text-end">${c.test_platt.brier}</td><td class="text-end">${c.test_platt.ece}</td></tr></tbody></table>
     <p class="small mb-2"><strong>Decision:</strong> ${esc(c.decision)}.</p>
-    <p class="small text-muted mb-0">Expected calibration error of about 0.04 means scores are roughly in line with observed approval rates, but with only 190 test rows the estimate is noisy. The app shows the number as a <em>model score</em>, not a guaranteed probability.</p>`;
+    <p class="small text-muted mb-0">The deployed score ${m.training_config.calibrated ? 'is Platt-scaled, with' : 'is the raw model output, with'} a test-set expected calibration error of ${(m.training_config.calibrated ? c.test_platt.ece : c.test_raw.ece).toFixed(3)}. With only ${te.n} test rows this estimate is noisy, so the app shows the number as a <em>model score</em>, not a guaranteed probability.</p>`;
 
   // ---------- explainability ----------
   const imp = m.global_importance;
@@ -96,4 +96,8 @@
   const live = [['Gender', s.by_gender], ['Marital status', s.by_marital_status]];
   document.getElementById('fair-live').innerHTML = `<table class="table table-sm small mb-0"><thead><tr><th>Attribute</th><th>Group</th><th class="text-end">Scored</th><th class="text-end">Model approve rate</th></tr></thead><tbody>
     ${live.flatMap(([a, rows]) => rows.map(r => `<tr><td>${a}</td><td>${esc(r.group)}</td><td class="text-end">${r.predicted}${r.predicted < 30 ? ' <span class="badge text-bg-warning">small n</span>' : ''}</td><td class="text-end">${fmt.pct(r.model_approve_rate)}</td></tr>`)).join('') || '<tr><td colspan="4" class="text-muted">No scored applications yet.</td></tr>'}</tbody></table>`;
+  // Charts created inside hidden tabs have zero size; resize them when their tab is shown.
+  document.querySelectorAll('button[data-bs-toggle="pill"]').forEach(b => b.addEventListener('shown.bs.tab', () => {
+    Object.values(Chart.instances).forEach(ch => ch.resize());
+  }));
 })();

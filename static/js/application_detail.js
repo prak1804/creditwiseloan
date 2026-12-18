@@ -81,6 +81,8 @@
           <button class="btn btn-primary w-100" type="submit" id="review-btn"><i class="bi bi-clipboard-check me-1"></i>Record final decision</button>
         </form>`;
       const f = document.getElementById('review-form');
+      f.addEventListener('change', e => { if (e.target.name === 'decision') document.getElementById('decision-err').hidden = true; });
+      f.notes.addEventListener('input', () => { if (f.notes.value.trim().length >= 10) f.notes.classList.remove('is-invalid'); });
       f.addEventListener('submit', async e => {
         e.preventDefault();
         const decision = f.querySelector('input[name=decision]:checked'), notes = f.notes;
