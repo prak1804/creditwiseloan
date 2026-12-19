@@ -1,6 +1,6 @@
 # Test report
 
-All results below come from actual runs on 18 Dec 2026. Nothing listed as passed was skipped.
+All results below come from actual runs on 18–19 Dec 2026. Nothing listed as passed was skipped.
 
 ## 1. Automated tests: Django TestCase + DRF APIClient
 
@@ -10,8 +10,7 @@ python manage.py test tests          # uses DATABASE_URL (PostgreSQL) if set, ot
 
 | Run | Database | Result |
 |---|---|---|
-| Local | PostgreSQL 16 | **48 tests, OK** (22.4 s) |
-| Local | SQLite fallback | **48 tests, OK** |
+| Local | PostgreSQL 16 | **61 tests, OK** (26.8 s) |
 
 Tests run with production-like settings (DEBUG off), except that the HTTPS redirect is disabled for the plain-HTTP test client.
 
@@ -21,6 +20,7 @@ Tests run with production-like settings (DEBUG off), except that the HTTPS redir
 | `tests/test_models.py` | 7 | password hashing; unique normalised email; reference generation; DB check constraints (credit score, DTI, age, amount); prediction constraints and relations; exact model feature mapping; form choices match the model schema |
 | `tests/test_api.py` | 21 | public health; auth required on every endpoint; inactive users; token auth; CSRF enforced for session clients; create; missing fields; 10 invalid-value cases; read-only fields; list search/filters/404 envelope; prediction equals the trained pipeline's output; strong/weak profiles; prediction history; model unavailable → 503 with nothing saved; review before prediction → 409; review validation; officer review then lock (403); admin override with audit trail; dashboard counts follow DB changes; model metrics; API root |
 | `tests/test_pages.py` | 8 | pages require login; login failure/success; all pages render; open-redirect blocked; login lockout after 5 failures (429); logout is POST-only; admin site restricted to Admin role; custom 404; security headers |
+| `tests/test_self_service.py` | 13 | public form renders; valid submission saved as self-service, scored automatically, queued and confirmed by email; invalid input shows errors and saves nothing; consent and employment consistency; honeypot; rate limit (429); status lookup needs the matching email; status page never shows model output; decision email + letter link; letter PDF content has no score; tampered letter token rejected; staff letter needs login and a decision; API source/notifications/letter fields; PDF xref offsets valid |
 | `tests/test_integration.py` | 1 | full journey through HTTP with session + CSRF: login → submit → predict → result page → review queue → officer decision → dashboard → audit trail |
 
 ## 2. Browser end-to-end checks (Chrome, Playwright, development tooling only)
@@ -39,6 +39,15 @@ Bugs found and fixed through these runs: URL-name collision between API and page
 charts in hidden analytics tabs rendering at zero size; review-form errors not clearing; Swagger assets from a blocked CDN (later
 removed with the simplified stack); avatar initials; source-map references breaking `collectstatic` in Docker; seed command not idempotent.
 
+### Live site (Railway, 19 Dec 2026)
+
+* The same 32-check browser run against https://creditwiseloan-production.up.railway.app: **32/32 passed**, no console errors, no failed requests.
+* Applicant flow on the live site: the form's client-side checks flag 21 empty fields; a submission returns a reference and is scored
+  automatically (`PENDING_REVIEW`, source `SELF_SERVICE`); the status page shows progress; after an officer decision the outbox holds
+  "received" and "decision" emails (status `LOGGED`, because no mail provider is configured), and the applicant's letter link returns a valid PDF.
+* Bugs found on the live site and fixed: every page returned 400 because the domain was generated after the first deploy; one bar
+  stretched across the whole purpose chart.
+
 ## 3. Docker verification
 
 | Check | Result |
@@ -52,5 +61,5 @@ removed with the simplified stack); avatar initials; source-map references break
 
 ## 4. Not yet tested
 
-* Public deployment: blocked on a Railway account (see `docs/DEPLOYMENT.md`). No public URL has been tested.
+* Real email delivery: no mail provider is configured on the live site, so emails are logged only. The Brevo backend is untested against Brevo itself.
 * Load/performance testing and cross-browser testing beyond Chrome.

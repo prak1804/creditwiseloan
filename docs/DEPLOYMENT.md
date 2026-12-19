@@ -57,6 +57,20 @@ curl https://<your-domain>/api/health/        # {"status":"ok","database":{"ok":
 ```
 Then in the browser: log in → New application → Submit → result page → Review → dashboard counts update → Applications search.
 
+### Email (optional)
+
+Without configuration, applicant emails are written to the log and stored in the outbox with status `LOGGED`. Railway blocks outbound
+SMTP below its Pro plan, so on Railway use Brevo's HTTPS API (free tier, no card):
+
+| Variable | Value |
+|---|---|
+| `EMAIL_BACKEND` | `apps.notifications.backends.BrevoEmailBackend` |
+| `BREVO_API_KEY` | your Brevo API key (keep it in Railway variables, never in the repo) |
+| `DEFAULT_FROM_EMAIL` | a sender address verified in Brevo, e.g. `CreditWise <you@yourdomain.com>` |
+
+On hosts that allow SMTP, use `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` with `EMAIL_HOST`, `EMAIL_PORT`,
+`EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `EMAIL_USE_TLS`. Links in emails use `SITE_URL`, or the Railway domain when it isn't set.
+
 ## Production settings summary
 
 * `DJANGO_DEBUG=0` (default). Startup fails without `DJANGO_SECRET_KEY`.

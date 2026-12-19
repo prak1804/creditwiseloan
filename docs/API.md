@@ -42,7 +42,8 @@ All errors share one envelope; internal errors never expose stack traces:
 | GET | `/api/applications/{id}/predictions/` | Prediction history (newest first) |
 | POST | `/api/applications/{id}/review/` | `{"decision": "APPROVED"|"REJECTED", "notes": "≥10 chars"}`. Officers: only while `PENDING_REVIEW`; Admins may override a final decision |
 | GET | `/api/applications/{id}/reviews/` | Review history |
-| GET | `/api/applications/{id}/audit/` | Audit trail |
+| GET | `/api/applications/{id}/audit/` | Audit trail (actor is `Applicant` or `System` for actions without a staff user) |
+| GET | `/api/applications/{id}/notifications/` | Emails sent to the applicant: kind, recipient, subject, body, status (`SENT`/`LOGGED`/`FAILED`) |
 | GET | `/api/dashboard/summary/` | Live statistics computed from database records |
 | GET | `/api/model/metrics/` | Evaluation metrics, model comparison, threshold table, calibration, permutation importance, fairness |
 
@@ -91,3 +92,15 @@ Prediction response (abridged):
    "summary": ["The debt-to-income ratio (0.22) moved the model's score towards approval by about 2.4 percentage points ..."],
    "disclaimer": "Contributions describe how the model's score responded ... not causal ..."}}
 ```
+
+## Public applicant pages (HTML, not part of the JSON API)
+
+| Method | Path | Description |
+|---|---|---|
+| GET/POST | `/apply/` | Application form. Server-side validation, honeypot field, 5 submissions per hour per IP (429 after that). Saves with `source = SELF_SERVICE`, runs the model, emails a confirmation |
+| GET | `/apply/submitted/` | Confirmation with the reference (once, from the session) |
+| GET/POST | `/apply/status/` | Status lookup by reference + email; the same "not found" message whichever is wrong; 20 lookups per hour per IP |
+| GET | `/apply/letter/<token>/` | Decision letter PDF. The token is signed and expires after 7 days |
+| GET | `/applications/{id}/letter.pdf` | Decision letter for signed-in staff (404 until a final decision exists) |
+
+Application detail responses also include `source_display` and `letter_url` (set once a final decision exists).
