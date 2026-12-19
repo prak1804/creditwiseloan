@@ -37,9 +37,13 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
-# Railway: trust the generated public domain and the platform's health-check host automatically.
+# Railway: trust the platform's health-check host whenever we run on Railway, and the
+# generated public domain once one exists (Railway only sets RAILWAY_PUBLIC_DOMAIN after a
+# domain has been generated, so a deploy made before that needs a redeploy to pick it up).
+if os.environ.get("RAILWAY_ENVIRONMENT_NAME") or os.environ.get("RAILWAY_PROJECT_ID"):
+    ALLOWED_HOSTS += ["healthcheck.railway.app"]
 if os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
-    ALLOWED_HOSTS += [os.environ["RAILWAY_PUBLIC_DOMAIN"], "healthcheck.railway.app"]
+    ALLOWED_HOSTS += [os.environ["RAILWAY_PUBLIC_DOMAIN"]]
     CSRF_TRUSTED_ORIGINS += ["https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"]]
 
 INSTALLED_APPS = [

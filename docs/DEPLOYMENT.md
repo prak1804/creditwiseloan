@@ -43,7 +43,8 @@ Free tiers change often. Re-check these pages before you rely on them.
    | `SEED_DEMO_APPLICATIONS` | `30` (optional: imports 30 dataset rows as demo applications, without their labels) |
 
    `RAILWAY_PUBLIC_DOMAIN` is provided by Railway. The settings add it to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` automatically,
-   together with Railway's health-check host.
+   together with Railway's health-check host. Railway only sets this variable once a domain exists, so if the domain
+   was generated after the first deploy, **redeploy once** or every page returns `400 Bad Request`.
 5. **Settings → Networking → Generate Domain.** Railway terminates HTTPS. Django redirects HTTP to HTTPS and sets secure cookies.
 6. Deploy. The entrypoint waits for the database, runs migrations, creates the cache table and the admin, then starts Gunicorn.
    Railway marks the deploy healthy once `/api/health/` returns 200.
