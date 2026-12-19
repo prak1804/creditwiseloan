@@ -30,9 +30,9 @@
       options: { cutout: '68%', plugins: { legend: { position: 'right' } } } });
     const p = d.by_loan_purpose;
     new Chart(document.getElementById('chart-purpose'), { type: 'bar', data: { labels: p.map(r => r.group),
-      datasets: [{ label: 'Model: approve', data: p.map(r => r.model_approve), backgroundColor: COLORS.approve, borderRadius: 6 },
-                 { label: 'Model: reject', data: p.map(r => r.predicted - r.model_approve), backgroundColor: COLORS.reject, borderRadius: 6 },
-                 { label: 'Not scored', data: p.map(r => r.total - r.predicted), backgroundColor: COLORS.muted, borderRadius: 6 }] },
+      datasets: [{ label: 'Model: approve', data: p.map(r => r.model_approve), backgroundColor: COLORS.approve, borderRadius: 6, maxBarThickness: 64 },
+                 { label: 'Model: reject', data: p.map(r => r.predicted - r.model_approve), backgroundColor: COLORS.reject, borderRadius: 6, maxBarThickness: 64 },
+                 { label: 'Not scored', data: p.map(r => r.total - r.predicted), backgroundColor: COLORS.muted, borderRadius: 6, maxBarThickness: 64 }] },
       options: { scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { precision: 0 }, grid: { color: '#eef1f6' } } }, plugins: { legend: { position: 'bottom' } } } });
     const h = d.score_histogram;
     new Chart(document.getElementById('chart-score'), { type: 'bar', data: { labels: h.bins,
