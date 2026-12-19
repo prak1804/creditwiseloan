@@ -1,5 +1,7 @@
 """Workflow services. Every state change is transactional and writes an audit event, so the
 application, prediction and review records always stay consistent."""
+import logging
+
 from django.db import transaction
 
 from apps.core.models import AuditEvent
@@ -8,6 +10,8 @@ from apps.predictions.models import Prediction
 from apps.reviews.models import Review
 
 from .models import LoanApplication
+
+log = logging.getLogger("creditwise.workflow")
 
 
 class WorkflowError(Exception):
@@ -20,6 +24,22 @@ class WorkflowError(Exception):
 def create_application(user, **data) -> LoanApplication:
     app = LoanApplication.objects.create(created_by=user, **data)
     AuditEvent.objects.create(application=app, actor=user, action=AuditEvent.Action.CREATED, details={"source": app.source})
+    return app
+
+
+def submit_self_service(data: dict) -> LoanApplication:
+    """Applicant-submitted application: saved without a staff user, scored automatically so it lands
+    in the review queue, and confirmed to the applicant by email. An officer still makes the decision."""
+    from apps.notifications.services import notify_received
+    with transaction.atomic():
+        app = LoanApplication.objects.create(created_by=None, source=LoanApplication.Source.SELF_SERVICE, **data)
+        AuditEvent.objects.create(application=app, actor=None, action=AuditEvent.Action.CREATED, details={"source": app.source})
+    try:
+        run_prediction(app, None)
+    except ml.ModelUnavailable as exc:  # stays SUBMITTED; an officer can run the model later
+        log.warning("automatic scoring failed for %s: %s", app.reference, exc)
+    app.refresh_from_db()
+    notify_received(app)
     return app
 
 
@@ -60,4 +80,7 @@ def record_review(app: LoanApplication, user, decision: str, notes: str) -> Revi
         AuditEvent.objects.create(application=app, actor=user,
                                   action=AuditEvent.Action.OVERRIDDEN if is_override else AuditEvent.Action.REVIEWED,
                                   details={"review_id": review.pk, "decision": decision, "agrees_with_model": agrees, "prediction_id": pred.pk})
+        if app.applicant_email:
+            from apps.notifications.services import notify_decision
+            transaction.on_commit(lambda: notify_decision(app, decision))
     return review

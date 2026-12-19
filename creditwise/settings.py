@@ -46,6 +46,23 @@ if os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
     ALLOWED_HOSTS += [os.environ["RAILWAY_PUBLIC_DOMAIN"]]
     CSRF_TRUSTED_ORIGINS += ["https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"]]
 
+# Absolute links in applicant emails.
+SITE_URL = os.environ.get("SITE_URL") or (
+    "https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"] if os.environ.get("RAILWAY_PUBLIC_DOMAIN") else "http://localhost:8000")
+
+# Applicant emails. The default console backend only logs them (each is still stored in the
+# Notification outbox). Railway blocks outbound SMTP below its Pro plan, so use Brevo's HTTPS API
+# there: EMAIL_BACKEND=apps.notifications.backends.BrevoEmailBackend plus BREVO_API_KEY.
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "CreditWise <no-reply@creditwise.local>")
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+EMAIL_TIMEOUT = 10
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -63,6 +80,8 @@ INSTALLED_APPS = [
     "apps.reviews",
     "apps.analytics",
     "apps.ml_service",
+    "apps.notifications",
+    "apps.letters",
 ]
 
 MIDDLEWARE = [

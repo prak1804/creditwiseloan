@@ -1,0 +1,10 @@
+<div class="{{ col|default:'col-md-4' }}">
+  <label class="form-label" for="{{ f.id_for_label }}">{{ label }} <span class="text-danger">*</span></label>
+  {% if prefix or suffix %}<div class="input-group has-validation">{% endif %}
+  {% if prefix %}<span class="input-group-text">{{ prefix }}</span>{% endif %}
+  <input class="form-control{% if f.errors %} is-invalid{% endif %}" id="{{ f.id_for_label }}" name="{{ f.html_name }}" type="{{ type|default:'number' }}" value="{{ f.value|default_if_none:'' }}" {% if min %}min="{{ min }}"{% endif %} {% if max %}max="{{ max }}"{% endif %} step="{{ step|default:'1' }}" required {% if placeholder %}placeholder="{{ placeholder }}"{% endif %} {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}>
+  {% if suffix %}<span class="input-group-text">{{ suffix }}</span>{% endif %}
+  <div class="invalid-feedback">{% if f.errors %}{{ f.errors.0 }}{% else %}{{ invalid|default:"Please enter a valid value." }}{% endif %}</div>
+  {% if prefix or suffix %}</div>{% endif %}
+  {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+</div>

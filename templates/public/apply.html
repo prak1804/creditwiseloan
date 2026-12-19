@@ -1,0 +1,91 @@
+{% extends "public/base_public.html" %}{% load static %}
+{% block title %}Apply for a loan{% endblock %}
+{% block content %}
+<div class="row g-4 justify-content-center">
+  <div class="col-xl-8">
+    <div class="mb-4">
+      <h1 class="cw-public-title">Apply for a loan</h1>
+      <p class="text-muted mb-0">It takes about five minutes. A loan officer reviews every application and makes the decision. You'll get a reference number to check your status.</p>
+    </div>
+    <form class="cw-card" method="post" novalidate id="apply-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="px-4 pt-3"><div class="cw-error" role="alert"><i class="bi bi-exclamation-triangle me-2"></i>{{ form.non_field_errors.0 }}</div></div>{% elif form.errors %}<div class="px-4 pt-3"><div class="cw-error" role="alert"><i class="bi bi-exclamation-triangle me-2"></i>Please correct the highlighted fields.</div></div>{% endif %}
+      <div class="d-none" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <section class="cw-form-section">
+        <div class="cw-step"><span class="cw-step-num">1</span><div><h3>About you</h3><p>So we can contact you about this application</p></div></div>
+        <div class="row g-3">
+          {% include "public/_input.html" with f=form.applicant_name label="Full name" type="text" col="col-md-6" autocomplete="name" invalid="Enter your full name." %}
+          {% include "public/_input.html" with f=form.applicant_email label="Email" type="email" col="col-md-6" autocomplete="email" invalid="Enter a valid email address." help="We'll send your reference and the decision here." %}
+          {% include "public/_input.html" with f=form.age label="Age" min="18" max="75" suffix="years" invalid="You must be between 18 and 75." %}
+          {% include "public/_input.html" with f=form.dependents label="Dependents" min="0" max="10" invalid="0–10 dependents." %}
+          {% include "public/_select.html" with f=form.education_level label="Education" choices=choices.education %}
+          {% include "public/_select.html" with f=form.gender label="Gender" choices=choices.gender col="col-md-6" help="Used only to check the process treats groups fairly. Not used to score your application." %}
+          {% include "public/_select.html" with f=form.marital_status label="Marital status" choices=choices.marital col="col-md-6" help="Used only for fairness monitoring. Not used to score your application." %}
+        </div>
+      </section>
+      <section class="cw-form-section">
+        <div class="cw-step"><span class="cw-step-num">2</span><div><h3>Work &amp; income</h3><p>Monthly figures in rupees</p></div></div>
+        <div class="row g-3">
+          {% include "public/_select.html" with f=form.employment_status label="Employment status" choices=choices.employment %}
+          {% include "public/_select.html" with f=form.employer_category label="Employer type" choices=choices.employer %}
+          {% include "public/_select.html" with f=form.property_area label="Where you live" choices=choices.area %}
+          {% include "public/_input.html" with f=form.applicant_income label="Your monthly income" min="0" prefix="₹" col="col-md-6" invalid="Enter 0 or more." %}
+          {% include "public/_input.html" with f=form.coapplicant_income label="Co-applicant monthly income" min="0" prefix="₹" col="col-md-6" help="Enter 0 if you're applying alone." invalid="Enter 0 or more." %}
+        </div>
+      </section>
+      <section class="cw-form-section">
+        <div class="cw-step"><span class="cw-step-num">3</span><div><h3>Credit &amp; savings</h3><p>Your best estimate is fine. We verify before any loan is paid out.</p></div></div>
+        <div class="row g-3">
+          {% include "public/_input.html" with f=form.credit_score label="Credit score" min="300" max="900" help="From your credit report, 300–900" invalid="Enter a score between 300 and 900." %}
+          {% include "public/_input.html" with f=form.existing_loans label="Existing loans" min="0" max="20" help="How many you're repaying now" invalid="0–20 loans." %}
+          {% include "public/_input.html" with f=form.dti_ratio label="Debt-to-income ratio" min="0" max="1" step="0.01" help="Monthly debt payments ÷ monthly income, e.g. 0.30" invalid="Enter a value between 0 and 1." %}
+          {% include "public/_input.html" with f=form.savings label="Savings" min="0" prefix="₹" col="col-md-6" invalid="Enter 0 or more." %}
+          {% include "public/_input.html" with f=form.collateral_value label="Collateral value" min="0" prefix="₹" col="col-md-6" help="Value of any assets you can offer as security, or 0" invalid="Enter 0 or more." %}
+        </div>
+      </section>
+      <section class="cw-form-section">
+        <div class="cw-step"><span class="cw-step-num">4</span><div><h3>Your loan</h3><p>What you'd like to borrow</p></div></div>
+        <div class="row g-3">
+          {% include "public/_input.html" with f=form.loan_amount label="Loan amount" min="1" prefix="₹" invalid="Enter an amount greater than 0." %}
+          {% include "public/_select.html" with f=form.loan_term label="Term" choices=choices.terms %}
+          {% include "public/_select.html" with f=form.loan_purpose label="Purpose" choices=choices.purpose %}
+        </div>
+      </section>
+      <div class="px-4 py-3 border-top bg-light" style="border-radius:0 0 var(--cw-radius) var(--cw-radius)">
+        <div class="form-check mb-3">
+          <input class="form-check-input{% if form.consent.errors %} is-invalid{% endif %}" type="checkbox" name="consent" id="id_consent" required {% if form.consent.value %}checked{% endif %}>
+          <label class="form-check-label small" for="id_consent">I confirm the information is accurate, and I understand a loan officer will review it with help from a statistical model.</label>
+          <div class="invalid-feedback">{% if form.consent.errors %}{{ form.consent.errors.0 }}{% else %}Please confirm to continue.{% endif %}</div>
+        </div>
+        <button type="submit" class="btn btn-primary px-4" id="apply-btn"><i class="bi bi-send me-1"></i>Submit application</button>
+      </div>
+    </form>
+  </div>
+  <div class="col-xl-4 col-lg-8">
+    <div class="cw-card cw-card-body" style="position:sticky;top:24px">
+      <h2 class="h6 fw-bold mb-3">What happens next</h2>
+      <ol class="cw-steps-list">
+        <li><strong>You get a reference</strong> straight away, and by email.</li>
+        <li><strong>A loan officer reviews</strong> your application. A model trained on past decisions helps them, but a person decides.</li>
+        <li><strong>You're told the decision</strong> by email, and can download a decision letter (PDF) from the status page.</li>
+      </ol>
+      <div class="cw-notice mt-3"><i class="bi bi-shield-lock"></i><div>Your gender and marital status are never used to score your application. They're kept only to check that the process is fair across groups.</div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('apply-form').addEventListener('submit', function (e) {
+  let first = null;
+  this.querySelectorAll('input[required], select[required]').forEach(el => {
+    const ok = el.type === 'checkbox' ? el.checked : el.checkValidity();
+    el.classList.toggle('is-invalid', !ok);
+    if (!ok && !first) first = el;
+  });
+  if (first) { e.preventDefault(); first.focus(); return; }
+  CW.ui.busy(document.getElementById('apply-btn'), true, 'Submitting…');
+});
+document.querySelectorAll('#apply-form input, #apply-form select').forEach(el => el.addEventListener('change', () => el.classList.remove('is-invalid')));
+</script>
+{% endblock %}

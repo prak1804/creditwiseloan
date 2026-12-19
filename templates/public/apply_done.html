@@ -1,0 +1,21 @@
+{% extends "public/base_public.html" %}
+{% block title %}Application received{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="cw-card cw-card-body text-center p-4 p-lg-5">
+      <div class="cw-done-icon mb-3"><i class="bi bi-check2"></i></div>
+      <h1 class="cw-public-title mb-2">Application received</h1>
+      <p class="text-muted">Thank you{% if app %}, {{ app.applicant_name }}{% endif %}. A loan officer will review your application.</p>
+      {% if app %}
+      <div class="cw-ref-box my-4">
+        <div class="small text-muted">Your reference</div>
+        <div class="cw-ref fs-3" id="reference">{{ app.reference }}</div>
+      </div>
+      <p class="small text-muted mb-4">We've also emailed it to <strong>{{ app.applicant_email }}</strong>. Use the reference and your email to check your status at any time.</p>
+      {% endif %}
+      <a class="btn btn-primary" href="{% url 'apply-status' %}"><i class="bi bi-search me-1"></i>Check status</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -10,8 +10,8 @@ from apps.ml_service.service import ModelUnavailable
 from apps.predictions.models import Prediction
 
 from .models import LoanApplication
-from .serializers import (AuditEventSerializer, LoanApplicationSerializer, PredictionSerializer, ReviewCreateSerializer,
-                          ReviewSerializer)
+from .serializers import (AuditEventSerializer, LoanApplicationSerializer, NotificationSerializer, PredictionSerializer,
+                          ReviewCreateSerializer, ReviewSerializer)
 from .services import WorkflowError, create_application, record_review, run_prediction
 
 log = logging.getLogger("creditwise.api")
@@ -94,3 +94,7 @@ class LoanApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mix
     @action(detail=True, methods=["get"])
     def audit(self, request, pk=None):
         return Response(AuditEventSerializer(self.get_object().audit_events.select_related("actor").all(), many=True).data)
+
+    @action(detail=True, methods=["get"])
+    def notifications(self, request, pk=None):
+        return Response(NotificationSerializer(self.get_object().notifications.all(), many=True).data)

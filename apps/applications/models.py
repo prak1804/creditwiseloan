@@ -22,6 +22,7 @@ class LoanApplication(models.Model):
     class Source(models.TextChoices):
         WEB = "WEB", "Web form / API"
         CSV_IMPORT = "CSV_IMPORT", "Imported from dataset"
+        SELF_SERVICE = "SELF_SERVICE", "Applicant self-service"
 
     reference = models.CharField(max_length=20, unique=True, editable=False)
     applicant_name = models.CharField(max_length=150)
@@ -54,7 +55,8 @@ class LoanApplication(models.Model):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.SUBMITTED, db_index=True)
     source = models.CharField(max_length=12, choices=Source.choices, default=Source.WEB)
     source_applicant_id = models.PositiveIntegerField(null=True, blank=True, help_text="Applicant_ID from the CSV (imports only)")
-    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="applications")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="applications", null=True, blank=True,
+                                   help_text="Staff member who entered it; empty for applicant self-service submissions")
     submitted_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -10,9 +10,11 @@ class AuditEvent(models.Model):
         PREDICTED = "PREDICTED", "Model recommendation generated"
         REVIEWED = "REVIEWED", "Human decision recorded"
         OVERRIDDEN = "OVERRIDDEN", "Decision overridden by admin"
+        NOTIFIED = "NOTIFIED", "Applicant notified"
 
     application = models.ForeignKey("applications.LoanApplication", on_delete=models.CASCADE, related_name="audit_events")
-    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="audit_events")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="audit_events", null=True, blank=True,
+                              help_text="Empty for actions by the applicant or the system")
     action = models.CharField(max_length=12, choices=Action.choices, db_index=True)
     details = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)

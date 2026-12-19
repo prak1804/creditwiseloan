@@ -180,3 +180,20 @@ body { background: var(--cw-bg); font-size: .925rem; -webkit-font-smoothing: ant
   .cw-auth-hero { display: none; }
   .cw-contrib { grid-template-columns: 1fr 1.3fr 52px; }
 }
+
+/* ---------- public applicant pages ---------- */
+.cw-public { min-height: 100vh; background: var(--cw-bg); }
+.cw-public-nav { background: radial-gradient(circle at 20% 0%, #1b3d72 0%, var(--cw-navy) 60%); }
+.cw-public-title { font-size: 1.75rem; font-weight: 750; letter-spacing: -.02em; }
+.cw-steps-list { padding-left: 1.1rem; margin: 0; font-size: .88rem; color: #3b4a60; }
+.cw-steps-list li { margin-bottom: .6rem; }
+.cw-done-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--cw-approve-soft); color: var(--cw-approve); display: inline-grid; place-items: center; font-size: 2rem; }
+.cw-ref-box { display: inline-block; padding: .9rem 1.6rem; border: 1px dashed #c6d3ea; border-radius: 12px; background: #f7f9fd; }
+.cw-progress { list-style: none; padding: 0; margin: 0 0 1rem; }
+.cw-progress li { display: flex; gap: .85rem; padding-bottom: 1.1rem; position: relative; }
+.cw-progress li:not(:last-child)::before { content: ""; position: absolute; left: 9px; top: 22px; bottom: 0; width: 2px; background: var(--cw-line); }
+.cw-progress li > span { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #c7d0dd; background: #fff; flex-shrink: 0; margin-top: 2px; }
+.cw-progress li.done > span { background: var(--cw-primary); border-color: var(--cw-primary); }
+.cw-progress li.current > span { border-color: var(--cw-pending); box-shadow: 0 0 0 4px var(--cw-pending-soft); }
+.cw-progress li.approved > span { background: var(--cw-approve); border-color: var(--cw-approve); }
+.cw-progress li.rejected > span { background: var(--cw-reject); border-color: var(--cw-reject); }

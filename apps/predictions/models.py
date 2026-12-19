@@ -19,7 +19,8 @@ class Prediction(models.Model):
     explanation = models.JSONField(default=dict, blank=True)
     input_snapshot = models.JSONField(default=dict, help_text="Exact feature values sent to the model")
     latency_ms = models.PositiveIntegerField(default=0)
-    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="predictions")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="predictions", null=True, blank=True,
+                                   help_text="Empty when run automatically on a self-service submission")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

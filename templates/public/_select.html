@@ -1,0 +1,9 @@
+<div class="{{ col|default:'col-md-4' }}">
+  <label class="form-label" for="{{ f.id_for_label }}">{{ label }} <span class="text-danger">*</span></label>
+  <select class="form-select{% if f.errors %} is-invalid{% endif %}" id="{{ f.id_for_label }}" name="{{ f.html_name }}" required>
+    <option value="" {% if not f.value %}selected{% endif %} disabled>Select…</option>
+    {% for v, l in choices %}<option value="{{ v }}" {% if f.value|stringformat:'s' == v|stringformat:'s' %}selected{% endif %}>{{ l }}{% if suffix %} {{ suffix }}{% endif %}</option>{% endfor %}
+  </select>
+  <div class="invalid-feedback">{% if f.errors %}{{ f.errors.0 }}{% else %}Please choose an option.{% endif %}</div>
+  {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+</div>

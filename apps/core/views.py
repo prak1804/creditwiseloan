@@ -67,6 +67,8 @@ def api_docs(request):
         ("POST", "/api/applications/{id}/review/", "Record the final human decision and notes"),
         ("GET", "/api/applications/{id}/reviews/", "Review history"),
         ("GET", "/api/applications/{id}/audit/", "Audit trail"),
+        ("GET", "/api/applications/{id}/notifications/", "Emails sent to the applicant (outbox)"),
+        ("GET", "/applications/{id}/letter.pdf", "Decision letter PDF (after a final decision; staff session)"),
         ("GET", "/api/dashboard/summary/", "Live dashboard statistics from the database"),
         ("GET", "/api/model/metrics/", "Evaluation metrics, model comparison, feature importance, fairness"),
     ]
@@ -83,3 +85,9 @@ def error_500(request):
 
 def error_403(request, exception=None):
     return render(request, "errors/403.html", status=403)
+
+
+@login_required
+def decision_letter(request, pk):
+    from apps.applications.public_views import _pdf_response
+    return _pdf_response(get_object_or_404(LoanApplication, pk=pk))

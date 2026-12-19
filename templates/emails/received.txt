@@ -1,0 +1,14 @@
+{% load humanize %}{% autoescape off %}Hello {{ app.applicant_name }},
+
+Thank you for applying with CreditWise. We've received your loan application.
+
+Reference: {{ app.reference }}
+Loan amount: Rs. {{ app.loan_amount|floatformat:0|intcomma }}
+Term: {{ app.loan_term }} months
+Purpose: {{ app.loan_purpose }}
+
+A loan officer will review your application. You can check its status at any time with your reference and this email address:
+{{ status_url }}
+
+CreditWise is a portfolio prototype. This message is not an offer of credit.
+{% endautoescape %}

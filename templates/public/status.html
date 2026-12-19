@@ -1,0 +1,43 @@
+{% extends "public/base_public.html" %}{% load humanize %}
+{% block title %}Check application status{% endblock %}
+{% block content %}
+<div class="row justify-content-center g-4">
+  <div class="col-lg-5">
+    <h1 class="cw-public-title">Check your application</h1>
+    <p class="text-muted">Enter the reference from your confirmation email and the email address you applied with.</p>
+    <form class="cw-card cw-card-body" method="post" novalidate id="status-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="cw-error mb-3" role="alert"><i class="bi bi-exclamation-triangle me-2"></i>{{ form.non_field_errors.0 }}</div>{% endif %}
+      <div class="mb-3">
+        <label class="form-label" for="id_reference">Reference</label>
+        <input class="form-control{% if form.reference.errors %} is-invalid{% endif %}" id="id_reference" name="reference" value="{{ form.reference.value|default_if_none:'' }}" placeholder="CW-000123" required autocomplete="off">
+        <div class="invalid-feedback">Enter your reference, for example CW-000123.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="id_email">Email</label>
+        <input class="form-control{% if form.email.errors %} is-invalid{% endif %}" id="id_email" name="email" type="email" value="{{ form.email.value|default_if_none:'' }}" required autocomplete="email">
+        <div class="invalid-feedback">Enter the email address you applied with.</div>
+      </div>
+      <button class="btn btn-primary w-100" type="submit"><i class="bi bi-search me-1"></i>Check status</button>
+    </form>
+  </div>
+  {% if app %}
+  <div class="col-lg-6">
+    <div class="cw-card cw-card-body p-4" id="status-result">
+      <div class="d-flex align-items-center gap-2 mb-3"><span class="cw-ref">{{ app.reference }}</span><span class="text-muted small ms-auto">Submitted {{ app.submitted_at|date:"j M Y" }}</span></div>
+      <h2 class="h5 fw-bold mb-1">{{ app.applicant_name }}</h2>
+      <p class="text-muted small mb-4">₹{{ app.loan_amount|floatformat:0|intcomma }} · {{ app.loan_term }} months · {{ app.loan_purpose }}</p>
+      {% with s=app.status %}
+      <ol class="cw-progress">
+        <li class="done"><span></span><div><strong>Received</strong><div class="small text-muted">We have your application.</div></div></li>
+        <li class="{% if s == 'APPROVED' or s == 'REJECTED' %}done{% else %}current{% endif %}"><span></span><div><strong>Under review</strong><div class="small text-muted">A loan officer is reviewing it.</div></div></li>
+        <li class="{% if s == 'APPROVED' %}done approved{% elif s == 'REJECTED' %}done rejected{% endif %}"><span></span><div><strong>Decision</strong>
+          <div class="small text-muted">{% if s == 'APPROVED' %}Approved, subject to document checks.{% elif s == 'REJECTED' %}Not approved this time.{% else %}You'll get an email when it's made.{% endif %}</div></div></li>
+      </ol>
+      {% endwith %}
+      {% if letter_url %}<a class="btn btn-outline-primary w-100 mt-2" href="{{ letter_url }}" target="_blank" rel="noopener" id="letter-link"><i class="bi bi-file-earmark-pdf me-1"></i>Download decision letter (PDF)</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

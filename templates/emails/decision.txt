@@ -1,0 +1,12 @@
+{% autoescape off %}Hello {{ app.applicant_name }},
+
+A loan officer has reviewed your application {{ app.reference }} and it has been {{ word }}.
+{% if approved %}
+The next step is verification of your documents before any funds are released.{% else %}
+This decision was made by a person after reviewing your application. You're welcome to apply again if your circumstances change.{% endif %}
+
+You can download your decision letter (PDF) from the status page, using your reference and this email address:
+{{ status_url }}
+
+CreditWise is a portfolio prototype. This message is not an offer of credit.
+{% endautoescape %}

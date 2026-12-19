@@ -1,8 +1,10 @@
 from decimal import Decimal
 
+from django.urls import reverse
 from rest_framework import serializers
 
 from apps.core.models import AuditEvent
+from apps.notifications.models import Notification
 from apps.predictions.models import Prediction
 from apps.reviews.models import Review
 
@@ -11,7 +13,7 @@ from .models import LoanApplication
 
 
 class PredictionSerializer(serializers.ModelSerializer):
-    created_by = serializers.CharField(source="created_by.full_name", read_only=True)
+    created_by = serializers.SerializerMethodField()
     recommendation_display = serializers.CharField(source="get_recommendation_display", read_only=True)
 
     class Meta:
@@ -19,6 +21,9 @@ class PredictionSerializer(serializers.ModelSerializer):
         fields = ["id", "application", "recommendation", "recommendation_display", "score", "threshold", "model_name",
                   "model_version", "explanation", "input_snapshot", "latency_ms", "created_by", "created_at"]
         read_only_fields = fields
+
+    def get_created_by(self, obj):
+        return obj.created_by.full_name if obj.created_by else "Automatic (on submission)"
 
 
 class PredictionSummarySerializer(serializers.ModelSerializer):
@@ -44,17 +49,34 @@ class ReviewCreateSerializer(serializers.Serializer):
 
 
 class AuditEventSerializer(serializers.ModelSerializer):
-    actor = serializers.CharField(source="actor.full_name", read_only=True)
+    actor = serializers.SerializerMethodField()
     action_display = serializers.CharField(source="get_action_display", read_only=True)
 
     class Meta:
         model = AuditEvent
         fields = ["id", "action", "action_display", "actor", "details", "created_at"]
 
+    def get_actor(self, obj):
+        if obj.actor:
+            return obj.actor.full_name
+        return "Applicant" if obj.action == AuditEvent.Action.CREATED else "System"
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    kind_display = serializers.CharField(source="get_kind_display", read_only=True)
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = Notification
+        fields = ["id", "kind", "kind_display", "recipient", "subject", "body", "status", "status_display", "error", "created_at"]
+        read_only_fields = fields
+
 
 class LoanApplicationSerializer(serializers.ModelSerializer):
     status_display = serializers.CharField(source="get_status_display", read_only=True)
-    created_by = serializers.CharField(source="created_by.full_name", read_only=True)
+    source_display = serializers.CharField(source="get_source_display", read_only=True)
+    created_by = serializers.SerializerMethodField()
+    letter_url = serializers.SerializerMethodField()
     latest_prediction = serializers.SerializerMethodField()
     latest_review = serializers.SerializerMethodField()
     total_income = serializers.DecimalField(max_digits=14, decimal_places=2, read_only=True)
@@ -67,9 +89,17 @@ class LoanApplicationSerializer(serializers.ModelSerializer):
                   "applicant_income", "coapplicant_income", "employment_status", "employer_category", "age", "marital_status",
                   "dependents", "education_level", "gender", "property_area", "credit_score", "existing_loans", "dti_ratio",
                   "savings", "collateral_value", "loan_amount", "loan_term", "loan_purpose",
-                  "status", "status_display", "source", "source_applicant_id", "created_by", "submitted_at", "updated_at",
-                  "total_income", "latest_prediction", "latest_review"]
+                  "status", "status_display", "source", "source_display", "source_applicant_id", "created_by", "submitted_at",
+                  "updated_at", "total_income", "letter_url", "latest_prediction", "latest_review"]
         read_only_fields = ["id", "reference", "status", "source", "source_applicant_id", "created_by", "submitted_at", "updated_at"]
+
+    def get_created_by(self, obj):
+        return obj.created_by.full_name if obj.created_by else "the applicant (self-service)"
+
+    def get_letter_url(self, obj):
+        if obj.status in (LoanApplication.Status.APPROVED, LoanApplication.Status.REJECTED):
+            return reverse("decision-letter", args=[obj.pk])
+        return None
 
     def get_latest_prediction(self, obj):
         p = obj.latest_prediction

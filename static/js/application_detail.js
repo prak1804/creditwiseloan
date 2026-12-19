@@ -4,9 +4,9 @@
   const predictErr = new URLSearchParams(location.search).get('predict_error');
 
   async function render() {
-    let app, preds, reviews, audit;
+    let app, preds, reviews, audit, notes;
     try {
-      [app, preds, reviews, audit] = await Promise.all([api(`applications/${id}/`), api(`applications/${id}/predictions/`), api(`applications/${id}/reviews/`), api(`applications/${id}/audit/`)]);
+      [app, preds, reviews, audit, notes] = await Promise.all([api(`applications/${id}/`), api(`applications/${id}/predictions/`), api(`applications/${id}/reviews/`), api(`applications/${id}/audit/`), api(`applications/${id}/notifications/`)]);
     } catch (e) { ui.error(root, e); return; }
     const pred = preds[0];
     const decided = app.status === 'APPROVED' || app.status === 'REJECTED';
@@ -17,8 +17,10 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
       <span class="cw-ref fs-6">${esc(app.reference)}</span>${ui.pill(app.status)}
       ${app.source === 'CSV_IMPORT' ? `<span class="badge text-bg-light border">Imported from dataset · Applicant_ID ${app.source_applicant_id}</span>` : ''}
+      ${app.source === 'SELF_SERVICE' ? '<span class="badge text-bg-light border"><i class="bi bi-globe2 me-1"></i>Applied online</span>' : ''}
       <span class="text-muted small ms-2">Submitted ${fmt.date(app.submitted_at)} by ${esc(app.created_by)}</span>
       <div class="ms-auto d-flex gap-2">
+        ${app.letter_url ? `<a class="btn btn-light border" href="${esc(app.letter_url)}" target="_blank" rel="noopener" id="letter-btn"><i class="bi bi-file-earmark-pdf me-1"></i>Decision letter</a>` : ''}
         ${pred ? `<a class="btn btn-light border" href="/applications/${id}/result/"><i class="bi bi-cpu me-1"></i>Recommendation</a>` : ''}
         <button class="btn ${pred ? 'btn-light border' : 'btn-primary'}" id="run-model"><i class="bi bi-lightning-charge me-1"></i>${pred ? 'Re-run model' : 'Run model'}</button>
       </div>
@@ -48,6 +50,7 @@
         <div class="cw-card mb-3" id="review"><div class="cw-card-header"><div><h2>Human review</h2><div class="sub">Final decision by a loan officer</div></div></div>
           <div class="cw-card-body" id="review-body"></div></div>
         <div class="cw-card mb-3" id="reviews"><div class="cw-card-header"><h2>Previous reviews</h2></div><div class="cw-card-body" id="review-history"></div></div>
+        <div class="cw-card mb-3" id="comms"><div class="cw-card-header"><div><h2>Applicant emails</h2><div class="sub">${app.applicant_email ? esc(app.applicant_email) : 'No email address on file'}</div></div></div><div class="cw-card-body" id="notifications"></div></div>
         <div class="cw-card"><div class="cw-card-header"><div><h2>Audit trail</h2><div class="sub">Append-only record of actions</div></div></div><div class="cw-card-body" id="audit"></div></div>
       </div>
     </div>`;
@@ -102,6 +105,15 @@
         <span class="small ms-auto ${r.agrees_with_model ? 'text-success' : 'text-danger'}"><i class="bi bi-${r.agrees_with_model ? 'check2' : 'arrow-left-right'}"></i> ${r.agrees_with_model ? 'Agrees with model' : 'Differs from model'}</span></div>
         <div class="small mb-1" style="white-space:pre-wrap">${esc(r.notes)}</div>
         <div class="text-muted small">${esc(r.reviewer)} (${esc(r.reviewer_role)}) · ${fmt.date(r.created_at)}</div></div>`).join('');
+    // applicant emails
+    const nb = document.getElementById('notifications');
+    const nStatus = { SENT: 'text-bg-success', LOGGED: 'text-bg-secondary', FAILED: 'text-bg-danger' };
+    if (!notes.length) ui.empty(nb, 'envelope', 'No emails yet', app.applicant_email ? 'The applicant is emailed when the decision is recorded.' : 'Add an email address to notify the applicant.');
+    else nb.innerHTML = notes.map(n => `<details class="border rounded-3 p-2 px-3 mb-2"><summary class="small d-flex align-items-center gap-2">
+        <span class="fw-medium">${esc(n.kind_display)}</span><span class="badge ${nStatus[n.status] || 'text-bg-light'}" title="${esc(n.status_display)}">${esc(n.status === 'LOGGED' ? 'Logged' : n.status_display)}</span>
+        <span class="text-muted ms-auto">${fmt.date(n.created_at)}</span></summary>
+        <div class="small fw-medium mt-2">${esc(n.subject)}</div><pre class="small mb-0 mt-1" style="white-space:pre-wrap;font-family:inherit">${esc(n.body)}</pre>
+        ${n.error ? `<div class="text-danger small mt-1">${esc(n.error)}</div>` : ''}</details>`).join('');
     // audit
     const au = document.getElementById('audit');
     au.innerHTML = `<ul class="cw-timeline">${audit.map(a => `<li class="${a.action}"><div class="fw-medium small">${esc(a.action_display)}</div>
